@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createHash, randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { SESSION_COOKIE, SESSION_DAYS } from "@/lib/constants";
@@ -16,7 +16,8 @@ export type SessionUser = {
   isActive: boolean;
 };
 
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+const sessionSecret = process.env.SESSION_SECRET || "velora-development-session-secret";
+const hashToken = (token: string) => createHmac("sha256", sessionSecret).update(token).digest("hex");
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 12);
