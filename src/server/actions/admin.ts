@@ -9,6 +9,7 @@ import { requireAdmin } from "@/lib/auth";
 import { normalizePersian, slugify, toLatinDigits } from "@/lib/text";
 import { canTransition, type OrderStatusValue } from "@/lib/orders";
 import { recomputeProductRating } from "@/lib/reviews";
+import { adminPath } from "@/lib/admin-path";
 
 export type AdminState = { ok?: boolean; error?: string; success?: string; redirect?: string } | null;
 
@@ -247,7 +248,7 @@ export async function saveProductAction(_prev: AdminState, formData: FormData): 
 
   revalidatePath("/", "layout");
   revalidatePath("/admin/products");
-  return { ok: true, success: id ? "محصول به‌روزرسانی شد." : "محصول ساخته شد.", redirect: `/admin/products?save=${id ? "updated" : "created"}` };
+  return { ok: true, success: id ? "محصول به‌روزرسانی شد." : "محصول ساخته شد.", redirect: adminPath(`/products?save=${id ? "updated" : "created"}`) };
 }
 
 export async function archiveProductAction(id: string): Promise<AdminState> {
@@ -273,13 +274,13 @@ export async function saveCategoryAction(formData: FormData) {
   const imageUrl = emptyToNull(formData.get("imageUrl"));
   const parentId = emptyToNull(formData.get("parentId"));
   const sortOrder = Number(toLatinDigits(String(formData.get("sortOrder") ?? "0"))) || 0;
-  if (!name || !slug) redirect(`/admin/categories?error=${encodeURIComponent("نام و نامک لازم است.")}`);
-  if (id && parentId === id) redirect(`/admin/categories?error=${encodeURIComponent("دسته‌بندی نمی‌تواند والد خودش باشد.")}`);
+  if (!name || !slug) redirect(adminPath(`/categories?error=${encodeURIComponent("نام و نامک لازم است.")}`));
+  if (id && parentId === id) redirect(adminPath(`/categories?error=${encodeURIComponent("دسته‌بندی نمی‌تواند والد خودش باشد.")}`));
   if (id && parentId) {
     let cursor: string | null = parentId;
     for (let depth = 0; depth < 10 && cursor; depth += 1) {
       const parent: { parentId: string | null } | null = await db.category.findUnique({ where: { id: cursor }, select: { parentId: true } });
-      if (parent?.parentId === id) redirect(`/admin/categories?error=${encodeURIComponent("ساخت حلقه در درخت دسته‌بندی مجاز نیست.")}`);
+      if (parent?.parentId === id) redirect(adminPath(`/categories?error=${encodeURIComponent("ساخت حلقه در درخت دسته‌بندی مجاز نیست.")}`));
       cursor = parent?.parentId ?? null;
     }
   }
@@ -293,11 +294,11 @@ export async function saveCategoryAction(formData: FormData) {
     }
     await db.auditLog.create({ data: { actorId: admin.id, action: id ? "category.update" : "category.create", entity: "category", entityId: id || slug, meta: { name } } });
   } catch {
-    redirect(`/admin/categories?error=${encodeURIComponent("ذخیرهٔ دسته‌بندی ممکن نشد. نامک تکراری است؟")}`);
+    redirect(adminPath(`/categories?error=${encodeURIComponent("ذخیرهٔ دسته‌بندی ممکن نشد. نامک تکراری است؟")}`));
   }
   revalidatePath("/", "layout");
   revalidatePath("/admin/categories");
-  redirect("/admin/categories?saved=1");
+  redirect(adminPath("/categories?saved=1"));
 }
 
 export async function deleteCategoryAction(formData: FormData) {
@@ -307,10 +308,10 @@ export async function deleteCategoryAction(formData: FormData) {
     db.product.count({ where: { categoryId: id } }),
     db.category.count({ where: { parentId: id } }),
   ]);
-  if (count > 0 || children > 0) redirect(`/admin/categories?error=${encodeURIComponent("این دسته‌بندی محصول یا زیردسته دارد و حذف نمی‌شود. غیرفعالش کنید.")}`);
+  if (count > 0 || children > 0) redirect(adminPath(`/categories?error=${encodeURIComponent("این دسته‌بندی محصول یا زیردسته دارد و حذف نمی‌شود. غیرفعالش کنید.")}`));
   await db.category.delete({ where: { id } });
   revalidatePath("/admin/categories");
-  redirect("/admin/categories?deleted=1");
+  redirect(adminPath("/categories?deleted=1"));
 }
 
 export async function saveBrandAction(formData: FormData) {
@@ -318,7 +319,7 @@ export async function saveBrandAction(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   const slug = String(formData.get("slug") ?? "").trim() || (name ? slugify(name) : "");
-  if (!name || !slug) redirect(`/admin/brands?error=${encodeURIComponent("نام و نامک لازم است.")}`);
+  if (!name || !slug) redirect(adminPath(`/brands?error=${encodeURIComponent("نام و نامک لازم است.")}`));
   try {
     if (id) {
       await db.brand.update({ where: { id }, data: { name, slug, description: emptyToNull(formData.get("description")), country: emptyToNull(formData.get("country")), isActive: formData.get("isActive") === "on" } });
@@ -327,21 +328,21 @@ export async function saveBrandAction(formData: FormData) {
     }
     await db.auditLog.create({ data: { actorId: admin.id, action: id ? "brand.update" : "brand.create", entity: "brand", entityId: id || slug, meta: { name } } });
   } catch {
-    redirect(`/admin/brands?error=${encodeURIComponent("ذخیرهٔ برند ممکن نشد. نامک تکراری است؟")}`);
+    redirect(adminPath(`/brands?error=${encodeURIComponent("ذخیرهٔ برند ممکن نشد. نامک تکراری است؟")}`));
   }
   revalidatePath("/", "layout");
   revalidatePath("/admin/brands");
-  redirect("/admin/brands?saved=1");
+  redirect(adminPath("/brands?saved=1"));
 }
 
 export async function deleteBrandAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const count = await db.product.count({ where: { brandId: id } });
-  if (count > 0) redirect(`/admin/brands?error=${encodeURIComponent("این برند محصول دارد و حذف نمی‌شود. غیرفعالش کنید.")}`);
+  if (count > 0) redirect(adminPath(`/brands?error=${encodeURIComponent("این برند محصول دارد و حذف نمی‌شود. غیرفعالش کنید.")}`));
   await db.brand.delete({ where: { id } });
   revalidatePath("/admin/brands");
-  redirect("/admin/brands?deleted=1");
+  redirect(adminPath("/brands?deleted=1"));
 }
 
 export async function saveCollectionAction(formData: FormData) {
@@ -350,7 +351,7 @@ export async function saveCollectionAction(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   const slug = String(formData.get("slug") ?? "").trim() || (title ? slugify(title) : "");
   const kind = String(formData.get("kind") ?? "CONCERN");
-  if (!title || !slug) redirect(`/admin/collections?error=${encodeURIComponent("عنوان و نامک لازم است.")}`);
+  if (!title || !slug) redirect(adminPath(`/collections?error=${encodeURIComponent("عنوان و نامک لازم است.")}`));
   const data = {
     title,
     slug,
@@ -365,11 +366,11 @@ export async function saveCollectionAction(formData: FormData) {
     else await db.collection.create({ data });
     await db.auditLog.create({ data: { actorId: admin.id, action: id ? "collection.update" : "collection.create", entity: "collection", entityId: id || slug, meta: { title } } });
   } catch {
-    redirect(`/admin/collections?error=${encodeURIComponent("ذخیرهٔ کالکسیون ممکن نشد. نامک تکراری است؟")}`);
+    redirect(adminPath(`/collections?error=${encodeURIComponent("ذخیرهٔ کالکسیون ممکن نشد. نامک تکراری است؟")}`));
   }
   revalidatePath("/", "layout");
   revalidatePath("/admin/collections");
-  redirect("/admin/collections?saved=1");
+  redirect(adminPath("/collections?saved=1"));
 }
 
 export async function deleteCollectionAction(formData: FormData) {
@@ -377,7 +378,7 @@ export async function deleteCollectionAction(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   await db.collection.delete({ where: { id } });
   revalidatePath("/admin/collections");
-  redirect("/admin/collections?deleted=1");
+  redirect(adminPath("/collections?deleted=1"));
 }
 
 /* Orders */
@@ -470,12 +471,12 @@ export async function toggleCustomerAction(formData: FormData) {
   const admin = await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const user = await db.user.findUnique({ where: { id } });
-  if (!user || user.role === "ADMIN") redirect(`/admin/customers?error=${encodeURIComponent("این کاربر قابل تغییر نیست.")}`);
+  if (!user || user.role === "ADMIN") redirect(adminPath(`/customers?error=${encodeURIComponent("این کاربر قابل تغییر نیست.")}`));
   await db.user.update({ where: { id }, data: { isActive: !user.isActive } });
   await db.session.deleteMany({ where: { userId: id } });
   await db.auditLog.create({ data: { actorId: admin.id, action: "customer.status", entity: "user", entityId: id, meta: { active: !user.isActive } } });
   revalidatePath("/admin/customers");
-  redirect("/admin/customers?saved=1");
+  redirect(adminPath("/customers?saved=1"));
 }
 
 /* Coupons */
@@ -497,8 +498,8 @@ export async function saveCouponAction(formData: FormData) {
   const startsAt = startsAtRaw ? new Date(startsAtRaw) : null;
   const endsAt = endsAtRaw ? new Date(endsAtRaw) : null;
 
-  if (!/^[A-Z0-9_-]{3,40}$/.test(code)) redirect(`/admin/coupons?error=${encodeURIComponent("کد باید ۳ تا ۴۰ کاراکتر لاتین باشد.")}`);
-  if (type === "PERCENT" && (value < 1 || value > 100)) redirect(`/admin/coupons?error=${encodeURIComponent("درصد تخفیف باید بین ۱ تا ۱۰۰ باشد.")}`);
+  if (!/^[A-Z0-9_-]{3,40}$/.test(code)) redirect(adminPath(`/coupons?error=${encodeURIComponent("کد باید ۳ تا ۴۰ کاراکتر لاتین باشد.")}`));
+  if (type === "PERCENT" && (value < 1 || value > 100)) redirect(adminPath(`/coupons?error=${encodeURIComponent("درصد تخفیف باید بین ۱ تا ۱۰۰ باشد.")}`));
 
   const data = {
     code,
@@ -517,20 +518,20 @@ export async function saveCouponAction(formData: FormData) {
     else await db.coupon.create({ data });
     await db.auditLog.create({ data: { actorId: admin.id, action: id ? "coupon.update" : "coupon.create", entity: "coupon", entityId: code, meta: { type, value } } });
   } catch {
-    redirect(`/admin/coupons?error=${encodeURIComponent("ذخیرهٔ کد ممکن نشد. کد تکراری است؟")}`);
+    redirect(adminPath(`/coupons?error=${encodeURIComponent("ذخیرهٔ کد ممکن نشد. کد تکراری است؟")}`));
   }
   revalidatePath("/admin/coupons");
-  redirect("/admin/coupons?saved=1");
+  redirect(adminPath("/coupons?saved=1"));
 }
 
 export async function toggleCouponAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const coupon = await db.coupon.findUnique({ where: { id } });
-  if (!coupon) redirect(`/admin/coupons?error=${encodeURIComponent("کد پیدا نشد.")}`);
+  if (!coupon) redirect(adminPath(`/coupons?error=${encodeURIComponent("کد پیدا نشد.")}`));
   await db.coupon.update({ where: { id }, data: { isActive: !coupon.isActive } });
   revalidatePath("/admin/coupons");
-  redirect("/admin/coupons?saved=1");
+  redirect(adminPath("/coupons?saved=1"));
 }
 
 /* Reviews */
@@ -540,7 +541,7 @@ export async function moderateReviewAction(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const action = String(formData.get("action") ?? "approve");
   const review = await db.review.findUnique({ where: { id } });
-  if (!review) redirect(`/admin/reviews?error=${encodeURIComponent("دیدگاه پیدا نشد.")}`);
+  if (!review) redirect(adminPath(`/reviews?error=${encodeURIComponent("دیدگاه پیدا نشد.")}`));
 
   if (action === "delete") {
     await db.review.delete({ where: { id } });
@@ -551,7 +552,7 @@ export async function moderateReviewAction(formData: FormData) {
   await db.auditLog.create({ data: { actorId: admin.id, action: `review.${action}`, entity: "review", entityId: id } });
   revalidatePath("/admin/reviews");
   revalidatePath("/", "layout");
-  redirect("/admin/reviews?saved=1");
+  redirect(adminPath("/reviews?saved=1"));
 }
 
 /* Content */
@@ -568,13 +569,13 @@ export async function saveBannerAction(formData: FormData) {
     sortOrder: Number(toLatinDigits(String(formData.get("sortOrder") ?? "0"))) || 0,
     isActive: formData.get("isActive") === "on",
   };
-  if (!data.title || !data.imageUrl) redirect(`/admin/content?error=${encodeURIComponent("عنوان و تصویر بنر لازم است.")}`);
+  if (!data.title || !data.imageUrl) redirect(adminPath(`/content?error=${encodeURIComponent("عنوان و تصویر بنر لازم است.")}`));
   if (id) await db.banner.update({ where: { id }, data });
   else await db.banner.create({ data });
   await db.auditLog.create({ data: { actorId: admin.id, action: id ? "banner.update" : "banner.create", entity: "banner", entityId: id || data.title } });
   revalidatePath("/", "layout");
   revalidatePath("/admin/content");
-  redirect("/admin/content?saved=1");
+  redirect(adminPath("/content?saved=1"));
 }
 
 export async function deleteBannerAction(formData: FormData) {
@@ -582,7 +583,7 @@ export async function deleteBannerAction(formData: FormData) {
   await db.banner.delete({ where: { id: String(formData.get("id") ?? "") } });
   revalidatePath("/", "layout");
   revalidatePath("/admin/content");
-  redirect("/admin/content?saved=1");
+  redirect(adminPath("/content?saved=1"));
 }
 
 export async function saveArticleAction(formData: FormData) {
@@ -597,17 +598,17 @@ export async function saveArticleAction(formData: FormData) {
     excerpt: String(formData.get("excerpt") ?? "").trim(),
     body: String(formData.get("body") ?? "").trim(),
     coverImage: emptyToNull(formData.get("coverImage")),
-    author: String(formData.get("author") ?? "تیم VELORA").trim() || "تیم VELORA",
+    author: String(formData.get("author") ?? "تیم AZIN").trim() || "تیم AZIN",
     isPublished,
     publishedAt: isPublished ? new Date() : null,
   };
-  if (!title || !slug || !data.excerpt || !data.body) redirect(`/admin/content?error=${encodeURIComponent("عنوان، نامک، خلاصه و متن مقاله لازم است.")}`);
+  if (!title || !slug || !data.excerpt || !data.body) redirect(adminPath(`/content?error=${encodeURIComponent("عنوان، نامک، خلاصه و متن مقاله لازم است.")}`));
   if (id) await db.article.update({ where: { id }, data });
   else await db.article.create({ data });
   await db.auditLog.create({ data: { actorId: admin.id, action: id ? "article.update" : "article.create", entity: "article", entityId: id || slug } });
   revalidatePath("/journal");
   revalidatePath("/admin/content");
-  redirect("/admin/content?saved=1");
+  redirect(adminPath("/content?saved=1"));
 }
 
 export async function deleteArticleAction(formData: FormData) {
@@ -615,7 +616,7 @@ export async function deleteArticleAction(formData: FormData) {
   await db.article.delete({ where: { id: String(formData.get("id") ?? "") } });
   revalidatePath("/journal");
   revalidatePath("/admin/content");
-  redirect("/admin/content?saved=1");
+  redirect(adminPath("/content?saved=1"));
 }
 
 export async function savePageAction(formData: FormData) {
@@ -624,14 +625,14 @@ export async function savePageAction(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   const slug = String(formData.get("slug") ?? "").trim();
   const body = String(formData.get("body") ?? "").trim();
-  if (!title || !slug || !body) redirect(`/admin/content?error=${encodeURIComponent("عنوان، نامک و متن صفحه لازم است.")}`);
+  if (!title || !slug || !body) redirect(adminPath(`/content?error=${encodeURIComponent("عنوان، نامک و متن صفحه لازم است.")}`));
   const data = { title, slug, body, isPublished: formData.get("isPublished") === "on" };
   if (id) await db.page.update({ where: { id }, data });
   else await db.page.create({ data });
   await db.auditLog.create({ data: { actorId: admin.id, action: id ? "page.update" : "page.create", entity: "page", entityId: id || slug } });
   revalidatePath("/", "layout");
   revalidatePath("/admin/content");
-  redirect("/admin/content?saved=1");
+  redirect(adminPath("/content?saved=1"));
 }
 
 export async function deletePageAction(formData: FormData) {
@@ -639,7 +640,7 @@ export async function deletePageAction(formData: FormData) {
   await db.page.delete({ where: { id: String(formData.get("id") ?? "") } });
   revalidatePath("/", "layout");
   revalidatePath("/admin/content");
-  redirect("/admin/content?saved=1");
+  redirect(adminPath("/content?saved=1"));
 }
 
 /* Settings */
@@ -861,25 +862,25 @@ export async function savePromotionAction(_prev: AdminState, formData: FormData)
   revalidatePath("/", "layout");
   revalidatePath("/admin/promotions");
   revalidatePath("/admin/coupons");
-  redirect("/admin/promotions?saved=1");
+  redirect(adminPath("/promotions?saved=1"));
 }
 
 export async function togglePromotionAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const promotion = await db.coupon.findUnique({ where: { id } });
-  if (!promotion) redirect(`/admin/promotions?error=${encodeURIComponent("کمپین پیدا نشد.")}`);
+  if (!promotion) redirect(adminPath(`/promotions?error=${encodeURIComponent("کمپین پیدا نشد.")}`));
   await db.coupon.update({ where: { id }, data: { isActive: !promotion.isActive } });
   revalidatePath("/", "layout");
   revalidatePath("/admin/promotions");
-  redirect("/admin/promotions?saved=1");
+  redirect(adminPath("/promotions?saved=1"));
 }
 
 export async function deletePromotionAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const promotion = await db.coupon.findUnique({ where: { id }, select: { usedCount: true } });
-  if (!promotion) redirect(`/admin/promotions?error=${encodeURIComponent("کمپین پیدا نشد.")}`);
+  if (!promotion) redirect(adminPath(`/promotions?error=${encodeURIComponent("کمپین پیدا نشد.")}`));
   if (promotion.usedCount > 0) {
     await db.coupon.update({ where: { id }, data: { isActive: false } });
   } else {
@@ -887,7 +888,7 @@ export async function deletePromotionAction(formData: FormData) {
   }
   revalidatePath("/", "layout");
   revalidatePath("/admin/promotions");
-  redirect("/admin/promotions?saved=1");
+  redirect(adminPath("/promotions?saved=1"));
 }
 
 export async function saveLabelAction(formData: FormData) {
@@ -898,9 +899,9 @@ export async function saveLabelAction(formData: FormData) {
   const color = String(formData.get("color") ?? "#80664F").trim();
   const textColor = String(formData.get("textColor") ?? "#F4EDE3").trim();
   const sortOrder = Number(toLatinDigits(String(formData.get("sortOrder") ?? "0"))) || 0;
-  if (!name || !slug) redirect(`/admin/labels?error=${encodeURIComponent("نام و نامک برچسب لازم است.")}`);
+  if (!name || !slug) redirect(adminPath(`/labels?error=${encodeURIComponent("نام و نامک برچسب لازم است.")}`));
   if (!/^#[0-9a-fA-F]{6}$/.test(color) || !/^#[0-9a-fA-F]{6}$/.test(textColor)) {
-    redirect(`/admin/labels?error=${encodeURIComponent("رنگ باید کد HEX شش‌رقمی باشد.")}`);
+    redirect(adminPath(`/labels?error=${encodeURIComponent("رنگ باید کد HEX شش‌رقمی باشد.")}`));
   }
   try {
     const data = { name, slug, color, textColor, sortOrder, isActive: formData.get("isActive") === "on" };
@@ -908,11 +909,11 @@ export async function saveLabelAction(formData: FormData) {
     else await db.productLabel.create({ data });
     await db.auditLog.create({ data: { actorId: admin.id, action: id ? "label.update" : "label.create", entity: "productLabel", entityId: id || slug, meta: { name } } });
   } catch {
-    redirect(`/admin/labels?error=${encodeURIComponent("ذخیرهٔ برچسب ممکن نشد. نامک تکراری است؟")}`);
+    redirect(adminPath(`/labels?error=${encodeURIComponent("ذخیرهٔ برچسب ممکن نشد. نامک تکراری است؟")}`));
   }
   revalidatePath("/", "layout");
   revalidatePath("/admin/labels");
-  redirect("/admin/labels?saved=1");
+  redirect(adminPath("/labels?saved=1"));
 }
 
 export async function deleteLabelAction(formData: FormData) {
@@ -920,7 +921,7 @@ export async function deleteLabelAction(formData: FormData) {
   await db.productLabel.delete({ where: { id: String(formData.get("id") ?? "") } });
   revalidatePath("/", "layout");
   revalidatePath("/admin/labels");
-  redirect("/admin/labels?saved=1");
+  redirect(adminPath("/labels?saved=1"));
 }
 
 export async function adjustInventoryAction(_prev: AdminState, formData: FormData): Promise<AdminState> {

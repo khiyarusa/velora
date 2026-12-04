@@ -15,14 +15,6 @@ const vazirmatn = localFont({
   fallback: ["Tahoma", "sans-serif"],
 });
 
-const naskh = localFont({
-  src: [{ path: "../fonts/NotoNaskhArabic.ttf", weight: "400 700", style: "normal" }],
-  variable: "--font-naskh",
-  display: "swap",
-  preload: false,
-  fallback: ["Tahoma", "serif"],
-});
-
 const cormorant = localFont({
   src: [{ path: "../fonts/CormorantGaramond.ttf", weight: "300 700", style: "normal" }],
   variable: "--font-cormorant",
@@ -31,35 +23,42 @@ const cormorant = localFont({
   fallback: ["Georgia", "serif"],
 });
 
+const SITE_TITLE = "آذین | مراقبت پوست، هر روز تازه.";
+const SITE_DESCRIPTION =
+  "آذین، خانهٔ مراقبت پوست و زیبایی: سرم، مرطوب‌کننده، ضدآفتاب، مراقبت مو و آرایش با فرمول‌های روشن، ساده و قابل تکرار.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: {
-    default: "VELORA | زیبایی، امضای توست.",
-    template: "%s | VELORA",
+    default: SITE_TITLE,
+    template: "%s | آذین",
   },
-  description:
-    "ولورا، خانهٔ مراقبت پوست و زیبایی: سرم، مرطوب‌کننده، ضدآفتاب، مراقبت مو و آرایش با فرمول‌های شفاف و ساده.",
-  applicationName: "VELORA",
+  description: SITE_DESCRIPTION,
+  applicationName: "AZIN | آذین",
   authors: [{ name: "Amin", url: "https://t.me/Mozrd" }],
   creator: "Amin",
-  keywords: ["ولورا", "مراقبت پوست", "سرم", "ضدآفتاب", "آرایش", "VELORA", "skincare"],
+  keywords: ["آذین", "AZIN", "مراقبت پوست", "سرم", "ضدآفتاب", "آرایش", "skincare", "beauty"],
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/icon.svg", apple: "/icon.svg" },
   openGraph: {
     type: "website",
     locale: "fa_IR",
-    siteName: "VELORA",
-    title: "VELORA | زیبایی، امضای توست.",
-    description: "مراقبتی ساده و شفاف برای پوست، مو و بدن.",
+    siteName: "AZIN | آذین",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [{ url: "/og-azin.jpg", width: 1200, height: 630, alt: "آذین، مراقبت پوست هر روز تازه" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "VELORA | زیبایی، امضای توست.",
-    description: "مراقبتی ساده و شفاف برای پوست، مو و بدن.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/og-azin.jpg"],
   },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f4ede3",
+  themeColor: "#C52E66",
   width: "device-width",
   initialScale: 1,
   colorScheme: "light",
@@ -67,7 +66,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fa" dir="rtl" className={`${vazirmatn.variable} ${naskh.variable} ${cormorant.variable}`}>
+    <html lang="fa" dir="rtl" className={`${vazirmatn.variable} ${cormorant.variable}`}>
       <body>{children}</body>
     </html>
   );

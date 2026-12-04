@@ -1,99 +1,155 @@
 # Deployment
 
-## Docker Compose (recommended demonstration deployment)
+## Architecture decision
 
-1. Copy `.env.example` to `.env` and set:
-   - `SESSION_SECRET` — 64 random characters
-   - `POSTGRES_PASSWORD` — a strong database password
-   - `NEXT_PUBLIC_SITE_URL` — the public URL
-   - `ADMIN_EMAIL` / `ADMIN_PASSWORD`
-2. Start:
+AZIN is a server-rendered Next.js 15 application using server actions, Prisma with PostgreSQL 16, Sharp image processing and persistent local uploads. The chosen production architecture is:
+
+```
+Internet → Cloudflare (DNS, TLS, WAF/proxy) → Cloudflare Tunnel → Docker host
+                                                             ├─ app (Node 22, Next.js)
+                                                             ├─ postgres 16 (private network)
+                                                             └─ uploads volume
+```
+
+This preserves the existing application without a risky rewrite. Cloudflare Workers/vinext/OpenNext were evaluated and not chosen for the first production release because the app depends on Node APIs, Sharp, the filesystem for uploads, and a long-lived PostgreSQL connection. A Workers migration would require replacing media storage with R2 and validating every server action and Prisma query in the target runtime. The Docker host + Tunnel path is materially safer and keeps the commerce logic unchanged.
+
+`docker-compose.production.yml` contains the app, PostgreSQL, and a Cloudflare Tunnel sidecar. No origin ports are published; Cloudflare connects outbound to the edge.
+
+## 1. Prepare the host
+
+Requirements:
+
+- A Linux VPS or dedicated server with Docker Engine and Compose v2.
+- A domain or subdomain in Cloudflare.
+- Outbound internet access for the Tunnel.
+- At least 2 GB RAM and persistent disk for PostgreSQL and uploads.
 
 ```bash
-docker compose up -d --build
+git clone https://github.com/khiyarusa/velora.git
+cd velora
+cp .env.production.example .env.production
 ```
 
-3. Apply migrations and seed once:
+Generate strong values:
 
 ```bash
-docker compose exec app npx prisma migrate deploy
-docker compose exec app npm run db:seed
+openssl rand -hex 32   # SESSION_SECRET
+openssl rand -hex 24   # POSTGRES_PASSWORD
+openssl rand -hex 6    # private admin path suffix
 ```
 
-4. Visit the site and `/admin/login`.
+Set `ADMIN_ACCESS_PATH` to an unpredictable value such as `/studio-7f3c9d2a`. Do **not** use `/admin`, `/dashboard`, `/manage`, or a predictable word. The value is server-only and must never be committed, screenshotted, or published. It is read at server start, so rotating the path does not require a rebuild; restart the app after changing it.
 
-The app container waits for a healthy PostgreSQL service. Uploaded images are stored in the `uploads` volume mounted at `public/uploads`.
+## 2. Create the Cloudflare Tunnel
 
-> Docker is optional. The project was developed and tested in this environment with a local PostgreSQL 16 server and Node 22; Docker files are provided for reproducible deployment but could not be run in the constrained development sandbox.
+In Cloudflare Zero Trust → Networks → Tunnels:
 
-## Manual deployment
+1. Create a tunnel named `azin-production`.
+2. Add a public hostname:
+   - Subdomain/domain: your AZIN hostname.
+   - Service: `http://app:3000`.
+3. Copy the tunnel token into `CLOUDFLARE_TUNNEL_TOKEN` in `.env.production`.
+4. Cloudflare creates the DNS record for that hostname. Do not manually change unrelated DNS records.
 
-Requirements: Node 22, PostgreSQL 16, a reverse proxy (Caddy/Nginx), HTTPS.
+Set the zone SSL/TLS mode to **Full (strict)**. The app already sends HSTS in production. Keep the origin reachable only through the Tunnel.
+
+## 3. Start the stack
 
 ```bash
-npm ci
-npx prisma generate
-npx prisma migrate deploy
-npm run build
-npm run start
+docker compose -f docker-compose.production.yml --env-file .env.production up -d --build
+docker compose -f docker-compose.production.yml ps
 ```
 
-Environment:
+The app container runs `prisma migrate deploy` before starting. The database is not published to the host.
 
-```env
-DATABASE_URL=postgresql://user:password@host:5432/velora?schema=public
-SESSION_SECRET=<64-random-characters>
-NEXT_PUBLIC_SITE_URL=https://example.com
+Check health:
+
+```bash
+curl -fsS https://YOUR_HOST/api/health
 ```
 
-Use a process manager (systemd, PM2, Docker) and put a TLS-terminating proxy in front. Set `Secure` cookies by running with `NODE_ENV=production` (Next does this automatically with `npm run start`).
+A healthy response is `{"status":"ok","database":"up","app":"AZIN"}`.
 
-## Database migrations
+## 4. First administrator
+
+For a **new, empty** database only, create the first administrator explicitly:
+
+```bash
+docker compose -f docker-compose.production.yml exec app \
+  env ALLOW_DESTRUCTIVE_SEED=true npm run db:seed
+```
+
+The seed refuses to run in production unless `ALLOW_DESTRUCTIVE_SEED=true`; it deletes catalogue, orders, customers, and settings. Never run it on an existing production database. Change the seeded password immediately after first login. For a real launch, prefer creating the administrator through a reviewed bootstrap script rather than the demo seed.
+
+Sign in at:
+
+```
+https://YOUR_HOST${ADMIN_ACCESS_PATH}/login
+```
+
+The public `/admin` and `/admin/login` routes always return **404**. The secret path is the only entry. A hidden URL is not authentication: every admin page and server action still calls `requireAdmin()` and checks the `ADMIN` role.
+
+## 5. Administrator second factor
+
+Set `ADMIN_TOTP_SECRET` to a base32 TOTP secret and enrol it in an authenticator app before enabling production access. When set, the private login form requires the current 6-digit code in addition to the password. Leave it empty only while bootstrapping; enable it before real traffic.
+
+## 6. Environment variables
+
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `DATABASE_URL` | yes | PostgreSQL connection string. |
+| `SESSION_SECRET` | yes | 32+ random characters; production fails closed without it. |
+| `NEXT_PUBLIC_SITE_URL` | yes | Public `https://` origin for canonical URLs and Open Graph. |
+| `ADMIN_ACCESS_PATH` | yes | Private admin entry path; server-only. |
+| `ADMIN_TOTP_SECRET` | recommended | Base32 second-factor secret. |
+| `CLOUDFLARE_TUNNEL_TOKEN` | yes for Tunnel | Tunnel credential; never commit. |
+| `POSTGRES_PASSWORD` | yes | Used by the database and app. |
+| `ALLOW_DESTRUCTIVE_SEED` | staging only | The seed refuses production unless explicitly true. |
+
+Production startup validates required values through `src/instrumentation.ts` and `src/lib/env.ts`. Missing or development secrets fail the process rather than falling back silently.
+
+## 7. Database migrations and backups
 
 - Never use `prisma db push` in production.
-- Commit migrations and run `prisma migrate deploy`. The promotion/catalog migration backfills product status, coupon display fields and order-item list prices.
-- After upgrading an existing database, run `prisma generate` before starting the new build.
-- Back up before applying migrations.
-- The seed is destructive and intended only for demonstration databases.
+- Run `npx prisma migrate deploy` (the container does this on start).
+- Back up before every migration:
 
-## Media storage
+```bash
+./scripts/backup-db.sh
+```
 
-`public/uploads` is local disk. For production, replace the upload route with an object-storage adapter (S3/R2/Cloudflare Images) and store only the resulting public URL. The rest of the product model already uses URLs, so no schema change is required.
+The script writes a compressed `pg_dump` into `backups/` and keeps the 14 newest dumps. Store off-host copies. Test restores periodically.
 
-## Switching from simulated to real payments
+Restore example:
+
+```bash
+docker compose -f docker-compose.production.yml exec -T db \
+  pg_restore -U azin -d azin --clean --if-exists < backups/azin-YYYYMMDDTHHMMSSZ.dump
+```
+
+## 8. Media storage
+
+Uploads are written to the `uploads` volume at `public/uploads` and served through the app. This is persistent across container restarts. For multi-host scaling or a CDN-first media pipeline, move the upload route to S3/R2/Cloudflare Images and store the returned URL. The product model already stores URLs, so no schema change is required.
+
+## 9. Payments
+
+The payment provider remains simulated. It never collects card data and never claims a real transaction. To add a real gateway:
 
 1. Implement `PaymentProvider` in `src/lib/payments.ts`.
-2. Add provider configuration through environment variables.
-3. Replace the simulated payment screen with a redirect to the gateway's hosted page.
-4. Add a callback route handler that:
-   - verifies the gateway signature,
-   - loads the order by provider reference/public token,
-   - confirms the exact amount server-side,
-   - applies the same paid-order transaction used by `payOrderAction`.
-5. Handle failure, expiry and refund callbacks.
-6. Never accept a client-reported payment status.
+2. Redirect to the gateway's hosted page.
+3. Add a callback route that verifies the signature, loads the order, checks the amount server-side, and applies the same paid-order transaction used by `payOrderAction`.
+4. Handle failure, expiry, refunds and idempotency keys.
+5. Never accept a client-reported payment status.
 
-## Search at scale
+## 10. Cloudflare API status
 
-The current search is a normalised `contains` query. Above a few thousand products, move search to PostgreSQL full-text/`pg_trgm` or an external index (Meilisearch/Typesense). The `shop` page query layer is isolated in `src/lib/products.ts`.
+The provided Cloudflare API token returned HTTP `429` with `"Too many authentication failures"` during this work, so the account, zones, DNS records, Workers, Pages projects and Tunnels could not be inspected. No Cloudflare DNS record, zone or resource was modified. The deployment preparation above is complete and safe to run once the token is valid and an origin host is available.
 
-## Observability
+## 11. Operations
 
-- `/api/health` returns database and app status.
-- Prisma logs errors/warnings in development.
-- Add structured request logging, error reporting and uptime checks in production.
-- Move rate limiting to Redis/edge middleware for multi-instance deployments.
-
-## Backups
-
-- Nightly PostgreSQL logical or physical backups.
-- Test restore procedures.
-- Back up the uploads volume or object-storage bucket.
-
-## Performance notes
-
-- Images are served through `next/image` with AVIF/WebP.
-- Storefront below-the-fold images lazy-load.
-- Product cards use shared server-rendered components, keeping client JS low.
-- First-load JS in the production build is approximately 103 kB shared.
-- All catalogue and account pages are server-rendered; no client-side data fetching is needed for the primary purchase flow.
+- `GET /api/health` — database and app health.
+- `GET /api/uploads` — returns 405; uploads are POST-only and admin-protected.
+- Rate limits are stored in PostgreSQL (`RateLimitBucket`) so multiple app instances share them.
+- Add uptime monitoring, log shipping and error reporting before launch.
+- Keep the host patched, restrict SSH, and store `.env.production` with `0600` permissions.
+- Do not expose PostgreSQL, the Docker socket, or the admin path in public documentation.

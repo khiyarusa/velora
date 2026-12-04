@@ -27,7 +27,7 @@ export function Price({
       {percent ? (
         <>
           <span className="num text-xs text-muted line-through decoration-muted/60">{formatToman(compareAtPrice!)}</span>
-          <span className="badge badge-accent text-[10px]">{percent}٪ تخفیف</span>
+          <span className="badge badge-accent text-[11px]">{percent}٪ تخفیف</span>
         </>
       ) : null}
     </span>

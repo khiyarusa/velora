@@ -6,6 +6,7 @@ import { ORDER_STATUS_LABELS, ORDER_STATUS_TONE, PAYMENT_STATUS_LABELS } from "@
 import { nextStatuses, shippingLabel, type OrderStatusValue } from "@/lib/orders";
 import { Breadcrumbs } from "@/components/ui/primitives";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
+import { adminPath } from "@/lib/admin-path";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
 
   return (
     <div className="space-y-8">
-      <Breadcrumbs items={[{ label: "سفارش‌ها", href: "/admin/orders" }, { label: order.number }]} />
+      <Breadcrumbs items={[{ label: "سفارش‌ها", href: adminPath("/orders") }, { label: order.number }]} />
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-rule pb-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
@@ -39,7 +40,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
 
       <div className="grid gap-8 xl:grid-cols-[1.3fr_0.7fr]">
         <div className="space-y-8">
-          <section className="border border-rule bg-card">
+          <section className="panel">
             <div className="border-b border-rule p-5"><h2 className="text-lg">اقلام سفارش</h2></div>
             <div className="admin-table-wrap">
               <table className="table min-w-[620px]">
@@ -47,9 +48,9 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                 <tbody>
                   {order.items.map((item) => (
                     <tr key={item.id}>
-                      <td className="text-sm">{item.productName}<span className="mt-0.5 block text-[11px] text-muted">{item.variantName}</span>{item.promotionName ? <span className="mt-0.5 block text-[10px] text-accent">{item.promotionName}</span> : null}</td>
+                      <td className="text-sm">{item.productName}<span className="mt-0.5 block text-[11px] text-muted">{item.variantName}</span>{item.promotionName ? <span className="mt-0.5 block text-[11px] text-accent">{item.promotionName}</span> : null}</td>
                       <td className="text-[11px]" dir="ltr">{item.sku}</td>
-                      <td className="num text-xs">{item.originalUnitPrice && item.originalUnitPrice > item.unitPrice ? <span className="block text-[10px] text-muted line-through">{formatToman(item.originalUnitPrice)}</span> : null}{formatToman(item.unitPrice)}</td>
+                      <td className="num text-xs">{item.originalUnitPrice && item.originalUnitPrice > item.unitPrice ? <span className="block text-[11px] text-muted line-through">{formatToman(item.originalUnitPrice)}</span> : null}{formatToman(item.unitPrice)}</td>
                       <td className="num text-xs">{item.quantity}</td>
                       <td className="num text-xs">{formatToman(item.lineTotal)}</td>
                     </tr>
@@ -66,7 +67,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             </dl>
           </section>
 
-          <section className="border border-rule bg-card p-5">
+          <section className="panel p-5">
             <h2 className="text-lg">تاریخچهٔ وضعیت</h2>
             <ol className="mt-4 border-t border-rule">
               {order.events.map((event) => (
@@ -83,22 +84,22 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
         </div>
 
         <aside className="space-y-6">
-          <section className="border border-rule bg-card p-5">
+          <section className="panel p-5">
             <h2 className="text-lg">مدیریت وضعیت</h2>
             <div className="mt-4">
               <OrderStatusForm orderId={order.id} current={order.status} options={nextStatuses(order.status as OrderStatusValue)} />
             </div>
           </section>
 
-          <section className="border border-rule bg-card p-5 text-sm">
+          <section className="panel p-5 text-sm">
             <h2 className="text-lg">مشتری</h2>
             <p className="mt-3">{order.shippingName}</p>
             <p className="mt-1 text-xs text-muted" dir="ltr">{order.email}</p>
             <p className="mt-1 text-xs text-muted" dir="ltr">{order.shippingPhone}</p>
-            {order.user ? <Link href={`/admin/customers/${order.user.id}`} className="link-quiet mt-2 inline-block text-xs">حساب مشتری</Link> : <p className="mt-2 text-xs text-muted">خرید مهمان</p>}
+            {order.user ? <Link href={adminPath(`/customers/${order.user.id}`)} className="link-quiet mt-2 inline-block text-xs">حساب مشتری</Link> : <p className="mt-2 text-xs text-muted">خرید مهمان</p>}
           </section>
 
-          <section className="border border-rule bg-card p-5 text-sm">
+          <section className="panel p-5 text-sm">
             <h2 className="text-lg">ارسال</h2>
             <p className="mt-3 leading-7 text-ink-2">
               {order.shippingProvince}، {order.shippingCity}<br />
@@ -109,7 +110,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             {order.note ? <p className="mt-2 border-t border-rule pt-2 text-xs text-muted">یادداشت: {order.note}</p> : null}
           </section>
 
-          <section className="border border-rule bg-card p-5 text-sm">
+          <section className="panel p-5 text-sm">
             <h2 className="text-lg">پرداخت</h2>
             {order.payments.map((payment) => (
               <div key={payment.id} className="mt-3 text-xs">

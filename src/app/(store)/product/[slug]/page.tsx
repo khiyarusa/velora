@@ -78,7 +78,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       priceCurrency: "IRR",
       price: String(price * 10),
       availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      seller: { "@type": "Organization", name: "VELORA" },
+      seller: { "@type": "Organization", name: "AZIN" },
     },
   };
 

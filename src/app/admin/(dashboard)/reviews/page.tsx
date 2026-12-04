@@ -64,7 +64,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
             </div>
           </article>
         ))}
-        {reviews.length === 0 ? <p className="border border-rule bg-card p-6 text-sm text-muted">دیدگاهی ثبت نشده است.</p> : null}
+        {reviews.length === 0 ? <p className="panel p-6 text-sm text-muted">دیدگاهی ثبت نشده است.</p> : null}
       </div>
     </div>
   );

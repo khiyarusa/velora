@@ -5,6 +5,7 @@ import { formatDate, formatToman, toPersianDigits } from "@/lib/text";
 import { ORDER_STATUS_LABELS, ORDER_STATUS_TONE } from "@/lib/constants";
 import { Breadcrumbs } from "@/components/ui/primitives";
 import { toggleCustomerAction } from "@/server/actions/admin";
+import { adminPath } from "@/lib/admin-path";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
 
   return (
     <div className="space-y-8">
-      <Breadcrumbs items={[{ label: "مشتریان", href: "/admin/customers" }, { label: customer.name }]} />
+      <Breadcrumbs items={[{ label: "مشتریان", href: adminPath("/customers") }, { label: customer.name }]} />
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-rule pb-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
@@ -49,7 +50,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
       </div>
 
       <div className="grid gap-8 xl:grid-cols-[1.2fr_0.8fr]">
-        <section className="border border-rule bg-card">
+        <section className="panel">
           <div className="border-b border-rule p-5"><h2 className="text-lg">سفارش‌های اخیر</h2></div>
           <div className="admin-table-wrap">
             <table className="table min-w-[560px]">
@@ -61,7 +62,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
                     <td className="text-[11px] text-muted">{formatDate(order.createdAt)}</td>
                     <td><span className={`badge ${ORDER_STATUS_TONE[order.status]}`}>{ORDER_STATUS_LABELS[order.status]}</span></td>
                     <td className="num text-xs">{formatToman(order.total)}</td>
-                    <td><Link href={`/admin/orders/${order.id}`} className="text-xs underline underline-offset-4 hover:text-accent">جزئیات</Link></td>
+                    <td><Link href={adminPath(`/orders/${order.id}`)} className="text-xs underline underline-offset-4 hover:text-accent">جزئیات</Link></td>
                   </tr>
                 ))}
               </tbody>
@@ -70,7 +71,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
           </div>
         </section>
 
-        <section className="border border-rule bg-card p-5 text-sm">
+        <section className="panel p-5 text-sm">
           <h2 className="text-lg">حساب</h2>
           <dl className="mt-4 space-y-2 text-xs">
             <div className="flex justify-between"><dt className="text-muted">تاریخ عضویت</dt><dd>{formatDate(customer.createdAt)}</dd></div>

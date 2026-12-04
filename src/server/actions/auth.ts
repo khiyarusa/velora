@@ -10,13 +10,15 @@ import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 import { firstError, loginSchema, registerSchema } from "@/lib/validation";
 import { safeNextPath } from "@/lib/utils";
 import { CART_COOKIE } from "@/lib/constants";
+import { adminPath } from "@/lib/admin-path";
+import { isTotpEnabled, verifyTotp } from "@/lib/totp";
 import { cookies } from "next/headers";
 
 export type AuthState = { error?: string } | null;
 
 export async function loginAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const requestHeaders = await headers();
-  const limit = checkRateLimit(clientKey("login", requestHeaders.get("x-forwarded-for")), 12, 10 * 60 * 1000);
+  const limit = await checkRateLimit(clientKey("login", requestHeaders.get("x-forwarded-for")), 12, 10 * 60 * 1000);
   if (!limit.ok) {
     return { error: `تلاش‌های ورود زیاد بود. ${limit.retryAfter} ثانیه بعد دوباره تلاش کنید.` };
   }
@@ -36,14 +38,14 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
   await createSession(user.id, requestHeaders.get("user-agent"));
   await getOrCreateCart().catch(() => undefined);
 
-  const next = safeNextPath(formData.get("next"), user.role === "ADMIN" ? "/admin" : "/account");
+  const next = safeNextPath(formData.get("next"), user.role === "ADMIN" ? adminPath("") : "/account");
   revalidatePath("/", "layout");
   redirect(next);
 }
 
 export async function adminLoginAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const requestHeaders = await headers();
-  const limit = checkRateLimit(clientKey("admin-login", requestHeaders.get("x-forwarded-for")), 8, 15 * 60 * 1000);
+  const limit = await checkRateLimit(clientKey("admin-login", requestHeaders.get("x-forwarded-for")), 8, 15 * 60 * 1000);
   if (!limit.ok) {
     return { error: `تلاش‌های ورود زیاد بود. ${limit.retryAfter} ثانیه بعد دوباره تلاش کنید.` };
   }
@@ -62,14 +64,22 @@ export async function adminLoginAction(_prev: AuthState, formData: FormData): Pr
     return { error: "این حساب دسترسی مدیریت ندارد." };
   }
 
+  if (isTotpEnabled()) {
+    const secret = process.env.ADMIN_TOTP_SECRET!.trim();
+    const code = String(formData.get("totp") ?? "");
+    if (!verifyTotp(secret, code)) {
+      return { error: "کد تأیید دومرحله‌ای نامعتبر یا منقضی شده است." };
+    }
+  }
+
   await createSession(user.id, requestHeaders.get("user-agent"));
   revalidatePath("/admin", "layout");
-  redirect("/admin");
+  redirect(adminPath(""));
 }
 
 export async function registerAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const requestHeaders = await headers();
-  const limit = checkRateLimit(clientKey("register", requestHeaders.get("x-forwarded-for")), 6, 30 * 60 * 1000);
+  const limit = await checkRateLimit(clientKey("register", requestHeaders.get("x-forwarded-for")), 6, 30 * 60 * 1000);
   if (!limit.ok) {
     return { error: `ثبت‌نام‌های زیاد از این دستگاه انجام شده است. ${limit.retryAfter} ثانیه بعد دوباره تلاش کنید.` };
   }

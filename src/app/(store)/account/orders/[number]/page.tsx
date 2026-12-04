@@ -51,10 +51,10 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ n
                 <span>
                   <span className="block">{item.productName}</span>
                   <span className="mt-0.5 block text-xs text-muted">{item.variantName}، {item.quantity} عدد</span>
-                  {item.promotionName ? <span className="mt-0.5 block text-[10px] text-accent">{item.promotionName}</span> : null}
+                  {item.promotionName ? <span className="mt-0.5 block text-[11px] text-accent">{item.promotionName}</span> : null}
                 </span>
                 <span className="num shrink-0 text-end text-xs">
-                  {item.originalUnitPrice && item.originalUnitPrice > item.unitPrice ? <span className="block text-[10px] text-muted line-through">{formatToman(item.originalUnitPrice)}</span> : null}
+                  {item.originalUnitPrice && item.originalUnitPrice > item.unitPrice ? <span className="block text-[11px] text-muted line-through">{formatToman(item.originalUnitPrice)}</span> : null}
                   {formatToman(item.lineTotal)}
                 </span>
               </li>

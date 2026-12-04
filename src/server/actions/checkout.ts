@@ -35,11 +35,11 @@ async function makeOrderNumber(): Promise<string> {
   const count = await db.order.count();
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const suffix = String(1001 + count + attempt).padStart(4, "0");
-    const number = `VL-${year}-${suffix}`;
+    const number = `AZ-${year}-${suffix}`;
     const exists = await db.order.findUnique({ where: { number }, select: { id: true } });
     if (!exists) return number;
   }
-  return `VL-${year}-${Date.now().toString().slice(-6)}`;
+  return `AZ-${year}-${Date.now().toString().slice(-6)}`;
 }
 
 export async function placeOrderAction(_prev: CheckoutState, formData: FormData): Promise<CheckoutState> {

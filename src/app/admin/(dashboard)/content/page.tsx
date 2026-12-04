@@ -10,6 +10,7 @@ import {
   saveBannerAction,
   savePageAction,
 } from "@/server/actions/admin";
+import { adminPath } from "@/lib/admin-path";
 
 export const dynamic = "force-dynamic";
 
@@ -37,10 +38,10 @@ export default async function AdminContentPage({
       {saved ? <Alert tone="success">محتوا ذخیره شد.</Alert> : null}
       {error ? <Alert tone="danger">{error}</Alert> : null}
 
-      <section className="border border-rule bg-card">
+      <section className="panel">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule p-5">
           <div><h2 className="text-xl">بنرهای خانه</h2><p className="mt-1 text-xs text-muted">بنر اول هیرو صفحهٔ اصلی است.</p></div>
-          {banner ? <Link href="/admin/content" className="text-xs text-muted underline underline-offset-4">انصراف از ویرایش</Link> : null}
+          {banner ? <Link href={adminPath("/content")} className="text-xs text-muted underline underline-offset-4">انصراف از ویرایش</Link> : null}
         </div>
         <div className="grid gap-6 p-5 xl:grid-cols-[0.8fr_1.2fr]">
           <form action={saveBannerAction} className="grid content-start gap-4">
@@ -67,7 +68,7 @@ export default async function AdminContentPage({
                     <td><span className={`badge ${item.isActive ? "badge-success" : "badge"}`}>{item.isActive ? "فعال" : "غیرفعال"}</span></td>
                     <td>
                       <div className="flex items-center gap-3">
-                        <Link href={`/admin/content?editBanner=${item.id}`} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
+                        <Link href={adminPath(`/content?editBanner=${item.id}`)} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
                         <ConfirmAction action={deleteBannerAction} fields={{ id: item.id }} title="حذف بنر" description="حذف این بنر قطعی است. ادامه می‌دهید؟" trigger="حذف" />
                       </div>
                     </td>
@@ -79,10 +80,10 @@ export default async function AdminContentPage({
         </div>
       </section>
 
-      <section className="border border-rule bg-card">
+      <section className="panel">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule p-5">
           <div><h2 className="text-xl">مقالات ژورنال</h2><p className="mt-1 text-xs text-muted">متن ساده با پاراگراف‌های جدا شده با خط خالی.</p></div>
-          {article ? <Link href="/admin/content" className="text-xs text-muted underline underline-offset-4">انصراف از ویرایش</Link> : null}
+          {article ? <Link href={adminPath("/content")} className="text-xs text-muted underline underline-offset-4">انصراف از ویرایش</Link> : null}
         </div>
         <div className="grid gap-6 p-5 xl:grid-cols-[0.8fr_1.2fr]">
           <form action={saveArticleAction} className="grid content-start gap-4">
@@ -92,7 +93,7 @@ export default async function AdminContentPage({
             <div className="field"><label htmlFor="article-excerpt">خلاصه</label><textarea id="article-excerpt" name="excerpt" rows={2} required defaultValue={article?.excerpt ?? ""} className="textarea" /></div>
             <div className="field"><label htmlFor="article-body">متن</label><textarea id="article-body" name="body" rows={6} required defaultValue={article?.body ?? ""} className="textarea" /></div>
             <div className="field"><label htmlFor="article-cover">تصویر کاور (URL)</label><input id="article-cover" name="coverImage" defaultValue={article?.coverImage ?? ""} className="input" dir="ltr" /></div>
-            <div className="field"><label htmlFor="article-author">نویسنده</label><input id="article-author" name="author" defaultValue={article?.author ?? "تیم VELORA"} className="input" /></div>
+            <div className="field"><label htmlFor="article-author">نویسنده</label><input id="article-author" name="author" defaultValue={article?.author ?? "تیم AZIN"} className="input" /></div>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="isPublished" defaultChecked={article?.isPublished ?? true} className="checkbox" /> منتشرشده</label>
             <button type="submit" className="btn btn-primary justify-self-start">{article ? "ذخیرهٔ تغییرات" : "افزودن مقاله"}</button>
           </form>
@@ -106,7 +107,7 @@ export default async function AdminContentPage({
                     <td><span className={`badge ${item.isPublished ? "badge-success" : "badge"}`}>{item.isPublished ? "منتشرشده" : "پیش‌نویس"}</span></td>
                     <td>
                       <div className="flex items-center gap-3">
-                        <Link href={`/admin/content?editArticle=${item.id}`} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
+                        <Link href={adminPath(`/content?editArticle=${item.id}`)} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
                         <ConfirmAction action={deleteArticleAction} fields={{ id: item.id }} title="حذف مقاله" description="حذف این مقاله قطعی است. ادامه می‌دهید؟" trigger="حذف" />
                       </div>
                     </td>
@@ -118,10 +119,10 @@ export default async function AdminContentPage({
         </div>
       </section>
 
-      <section className="border border-rule bg-card">
+      <section className="panel">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule p-5">
           <div><h2 className="text-xl">صفحات اطلاعاتی</h2><p className="mt-1 text-xs text-muted">درباره، تماس، ارسال، بازگشت، حریم خصوصی، شرایط و پرسش‌ها.</p></div>
-          {page ? <Link href="/admin/content" className="text-xs text-muted underline underline-offset-4">انصراف از ویرایش</Link> : null}
+          {page ? <Link href={adminPath("/content")} className="text-xs text-muted underline underline-offset-4">انصراف از ویرایش</Link> : null}
         </div>
         <div className="grid gap-6 p-5 xl:grid-cols-[0.8fr_1.2fr]">
           <form action={savePageAction} className="grid content-start gap-4">
@@ -142,7 +143,7 @@ export default async function AdminContentPage({
                     <td><span className={`badge ${item.isPublished ? "badge-success" : "badge"}`}>{item.isPublished ? "منتشرشده" : "پیش‌نویس"}</span></td>
                     <td>
                       <div className="flex items-center gap-3">
-                        <Link href={`/admin/content?editPage=${item.id}`} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
+                        <Link href={adminPath(`/content?editPage=${item.id}`)} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
                         <ConfirmAction action={deletePageAction} fields={{ id: item.id }} title="حذف صفحه" description="حذف این صفحه قطعی است. ادامه می‌دهید؟" trigger="حذف" />
                       </div>
                     </td>

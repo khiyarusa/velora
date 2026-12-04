@@ -26,8 +26,10 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/velora?schema=public
       SESSION_SECRET: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
-      ADMIN_EMAIL: admin@velora.ir
-      ADMIN_PASSWORD: VeloraCI@1404
+      ADMIN_EMAIL: admin@azin.ir
+      ADMIN_PASSWORD: AzinCI@1404
+      ADMIN_ACCESS_PATH: /ci-studio-2f8a1c
+      ALLOW_DESTRUCTIVE_SEED: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -63,8 +65,10 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/velora?schema=public
       SESSION_SECRET: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
-      ADMIN_EMAIL: admin@velora.ir
-      ADMIN_PASSWORD: VeloraCI@1404
+      ADMIN_EMAIL: admin@azin.ir
+      ADMIN_PASSWORD: AzinCI@1404
+      ADMIN_ACCESS_PATH: /ci-studio-2f8a1c
+      ALLOW_DESTRUCTIVE_SEED: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

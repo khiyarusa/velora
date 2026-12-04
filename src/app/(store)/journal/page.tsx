@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "ژورنال",
-  description: "یادداشت‌های ولورا دربارهٔ روتین، مواد مؤثر و انتخاب‌های ساده برای پوست.",
+  description: "یادداشت‌های آذین دربارهٔ روتین، مواد مؤثر و انتخاب‌های ساده برای پوست.",
   alternates: { canonical: "/journal" },
 };
 
@@ -19,7 +19,7 @@ export default async function JournalPage() {
   return (
     <div className="container py-12 sm:py-16">
       <div className="max-w-2xl">
-        <h1>ژورنال ولورا</h1>
+        <h1>ژورنال آذین</h1>
         <p className="lead mt-4">یادداشت‌هایی کوتاه و کاربردی دربارهٔ روتین، مواد و انتخاب‌هایی که هر روز تکرار می‌شوند.</p>
       </div>
 

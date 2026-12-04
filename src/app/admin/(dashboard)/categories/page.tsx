@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { Alert } from "@/components/ui/primitives";
 import { ConfirmAction } from "@/components/admin/confirm-action";
 import { deleteCategoryAction, saveCategoryAction } from "@/server/actions/admin";
+import { adminPath } from "@/lib/admin-path";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export default async function AdminCategoriesPage({
       {error ? <Alert tone="danger">{error}</Alert> : null}
 
       <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
-        <section className="border border-rule bg-card p-5">
+        <section className="panel p-5">
           <h2 className="text-lg">{editing ? "ویرایش دسته‌بندی" : "دسته‌بندی جدید"}</h2>
           <form action={saveCategoryAction} className="mt-5 grid gap-4">
             {editing ? <input type="hidden" name="id" value={editing.id} /> : null}
@@ -46,12 +47,12 @@ export default async function AdminCategoriesPage({
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="isActive" defaultChecked={editing?.isActive ?? true} className="checkbox" /> فعال</label>
             <div className="flex gap-2">
               <button type="submit" className="btn btn-primary">ذخیره</button>
-              {editing ? <Link href="/admin/categories" className="btn">انصراف</Link> : null}
+              {editing ? <Link href={adminPath("/categories")} className="btn">انصراف</Link> : null}
             </div>
           </form>
         </section>
 
-        <div className="admin-table-wrap border border-rule bg-card">
+        <div className="admin-table-wrap panel">
           <table className="table min-w-[600px]">
             <thead><tr><th>نام</th><th>نامک</th><th>محصولات</th><th>وضعیت</th><th>عملیات</th></tr></thead>
             <tbody>
@@ -63,7 +64,7 @@ export default async function AdminCategoriesPage({
                   <td><span className={`badge ${category.isActive ? "badge-success" : "badge"}`}>{category.isActive ? "فعال" : "غیرفعال"}</span></td>
                   <td>
                     <div className="flex items-center gap-3">
-                      <Link href={`/admin/categories?edit=${category.id}`} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
+                      <Link href={adminPath(`/categories?edit=${category.id}`)} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
                       <ConfirmAction action={deleteCategoryAction} fields={{ id: category.id }} title="حذف دسته‌بندی" description="آیا از حذف این دسته‌بندی مطمئن هستید؟ این عملیات در صورت نداشتن وابستگی انجام می‌شود." trigger="حذف" />
                     </div>
                   </td>

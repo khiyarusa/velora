@@ -1,6 +1,6 @@
-export const SESSION_COOKIE = "velora_session";
-export const CART_COOKIE = "velora_cart";
-export const COUPON_COOKIE = "velora_coupon";
+export const SESSION_COOKIE = "azin_session";
+export const CART_COOKIE = "azin_cart";
+export const COUPON_COOKIE = "azin_coupon";
 
 export const SESSION_DAYS = 30;
 export const CART_DAYS = 30;
@@ -102,10 +102,10 @@ export const SHIPPING_METHODS = {
 export type ShippingMethod = keyof typeof SHIPPING_METHODS;
 
 export const DEFAULT_SETTINGS = {
-  "store.name": "VELORA",
-  "store.slogan": "زیبایی، امضای توست.",
-  "store.description": "خانهٔ مراقبت پوست و زیبایی ولورا.",
-  "store.email": "hello@velora.example",
+  "store.name": "AZIN",
+  "store.slogan": "زیبایی، هر روز تازه.",
+  "store.description": "خانهٔ مراقبت پوست و زیبایی آذین؛ فرمول‌های روشن، ساده و روزانه.",
+  "store.email": "hello@azin.example",
   "store.phone": "۰۲۱-۰۰۰۰۰۰۰۰",
   "store.address": "تهران",
   "store.instagram": "",
@@ -123,8 +123,9 @@ export const DEFAULT_SETTINGS = {
   "payments.simulated": "true",
   "returns.days": "7",
   "store.announcement": "ارسال رایگان برای سفارش‌های بالای ۱٬۵۰۰٬۰۰۰ تومان",
-  "seo.title": "VELORA | زیبایی، امضای توست.",
-  "seo.description": "ولورا، خانهٔ مراقبت پوست و زیبایی: سرم، مرطوب‌کننده، ضدآفتاب، مراقبت مو و آرایش با فرمول‌های شفاف و ساده.",
+  "store.demo": "true",
+  "seo.title": "آذین | مراقبت پوست، هر روز تازه.",
+  "seo.description": "آذین، خانهٔ مراقبت پوست و زیبایی: سرم، مرطوب‌کننده، ضدآفتاب، مراقبت مو و آرایش با فرمول‌های روشن، ساده و قابل تکرار.",
 } as const;
 
 export const PRODUCT_STATUS_LABELS = {

@@ -4,6 +4,7 @@ import { Alert } from "@/components/ui/primitives";
 import { toPersianDigits } from "@/lib/text";
 import { deleteLabelAction, saveLabelAction } from "@/server/actions/admin";
 import { ConfirmAction } from "@/components/admin/confirm-action";
+import { adminPath } from "@/lib/admin-path";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export default async function AdminLabelsPage({
       {error ? <Alert tone="danger">{error}</Alert> : null}
 
       <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
-        <section className="border border-rule bg-card p-5">
+        <section className="panel p-5">
           <h2 className="text-lg">{editing ? "ویرایش برچسب" : "برچسب جدید"}</h2>
           <form action={saveLabelAction} className="mt-5 grid gap-4">
             {editing ? <input type="hidden" name="id" value={editing.id} /> : null}
@@ -43,25 +44,25 @@ export default async function AdminLabelsPage({
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="isActive" defaultChecked={editing?.isActive ?? true} className="checkbox" /> فعال</label>
             <div className="flex items-center gap-3">
               <button type="submit" className="btn btn-primary">ذخیره</button>
-              {editing ? <Link href="/admin/labels" className="btn">انصراف</Link> : null}
+              {editing ? <Link href={adminPath("/labels")} className="btn">انصراف</Link> : null}
               <span className="badge border-0" style={{ backgroundColor: editing?.color ?? "var(--color-accent)", color: editing?.textColor ?? "var(--color-accent-ink)" }}>{editing?.name || "پیش‌نمایش"}</span>
             </div>
           </form>
         </section>
 
-        <div className="admin-table-wrap border border-rule bg-card">
+        <div className="admin-table-wrap panel">
           <table className="table min-w-[620px]">
             <thead><tr><th>برچسب</th><th>رنگ</th><th>محصولات</th><th>وضعیت</th><th /></tr></thead>
             <tbody>
               {labels.map((label) => (
                 <tr key={label.id}>
-                  <td><span className="badge border-0" style={{ backgroundColor: label.color, color: label.textColor }}>{label.name}</span><span className="mt-1 block text-[10px] text-muted" dir="ltr">{label.slug}</span></td>
-                  <td className="flex items-center gap-2 py-4"><span className="h-4 w-4 border border-rule" style={{ backgroundColor: label.color }} /><span className="text-[10px]" dir="ltr">{label.color}</span></td>
+                  <td><span className="badge border-0" style={{ backgroundColor: label.color, color: label.textColor }}>{label.name}</span><span className="mt-1 block text-[11px] text-muted" dir="ltr">{label.slug}</span></td>
+                  <td className="flex items-center gap-2 py-4"><span className="h-4 w-4 border border-rule" style={{ backgroundColor: label.color }} /><span className="text-[11px]" dir="ltr">{label.color}</span></td>
                   <td className="num text-xs">{toPersianDigits(label._count.assignments)}</td>
                   <td><span className={`badge ${label.isActive ? "badge-success" : "badge"}`}>{label.isActive ? "فعال" : "غیرفعال"}</span></td>
                   <td>
                     <div className="flex items-center gap-3">
-                      <Link href={`/admin/labels?edit=${label.id}`} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
+                      <Link href={adminPath(`/labels?edit=${label.id}`)} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
                       <ConfirmAction action={deleteLabelAction} fields={{ id: label.id }} title="حذف برچسب" description={`برچسب «${label.name}» از همهٔ محصولات حذف شود؟ این کار قیمت محصولات را تغییر نمی‌دهد.`} trigger="حذف" />
                     </div>
                   </td>

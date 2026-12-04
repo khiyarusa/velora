@@ -82,7 +82,7 @@ export function MobileMenu({
                 <MobileGroup title="دسته‌بندی‌ها" items={categories.map((c) => ({ label: c.name, href: `/category/${c.slug}` }))} onNavigate={() => setOpen(false)} />
                 <MobileGroup title="کالکسیون‌ها" items={collections.map((c) => ({ label: c.title, href: `/collections/${c.slug}` }))} onNavigate={() => setOpen(false)} />
                 <Link href="/journal" onClick={() => setOpen(false)} className="block border-b border-rule py-4 text-base">ژورنال</Link>
-                <Link href="/about" onClick={() => setOpen(false)} className="block border-b border-rule py-4 text-base">دربارهٔ ولورا</Link>
+                <Link href="/about" onClick={() => setOpen(false)} className="block border-b border-rule py-4 text-base">دربارهٔ آذین</Link>
               </nav>
 
               <div className="mt-7 grid grid-cols-2 gap-3">

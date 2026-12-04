@@ -30,7 +30,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
         <FormStatus state={state} />
       </div>
       {!state?.success ? (
-        <p className="mt-2 text-xs text-muted">نامه‌های ولورا کم و کوتاه‌اند؛ دربارهٔ روتین، مواد و تازه‌ها.</p>
+        <p className="mt-2 text-xs text-muted">نامه‌های آذین کم و کوتاه‌اند؛ دربارهٔ روتین، مواد و تازه‌ها.</p>
       ) : null}
     </div>
   );

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { formatDate, formatToman, toPersianDigits } from "@/lib/text";
 import { ORDER_STATUS_LABELS, ORDER_STATUS_TONE } from "@/lib/constants";
+import { adminPath } from "@/lib/admin-path";
 
 export const dynamic = "force-dynamic";
 
@@ -30,17 +31,17 @@ export default async function AdminOrdersPage({
         </div>
       </div>
 
-      <form method="get" className="flex flex-wrap items-center gap-2 border border-rule bg-card p-3">
+      <form method="get" className="flex flex-wrap items-center gap-2 panel p-3">
         <input name="q" defaultValue={q} placeholder="شماره، ایمیل یا نام گیرنده" className="input h-10 min-h-10 w-full sm:w-72" />
         <select name="status" defaultValue={status} className="select h-10 min-h-10 w-44 text-xs">
           <option value="">همهٔ وضعیت‌ها</option>
           {Object.entries(ORDER_STATUS_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
         <button type="submit" className="btn btn-sm">فیلتر</button>
-        {q || status ? <Link href="/admin/orders" className="text-xs text-muted underline underline-offset-4">پاک کردن</Link> : null}
+        {q || status ? <Link href={adminPath("/orders")} className="text-xs text-muted underline underline-offset-4">پاک کردن</Link> : null}
       </form>
 
-      <div className="admin-table-wrap border border-rule bg-card">
+      <div className="admin-table-wrap panel">
         <table className="table min-w-[840px]">
           <thead><tr><th>شماره</th><th>مشتری</th><th>تاریخ</th><th>اقلام</th><th>مبلغ</th><th>وضعیت</th><th /></tr></thead>
           <tbody>
@@ -52,7 +53,7 @@ export default async function AdminOrdersPage({
                 <td className="num text-xs">{toPersianDigits(order._count.items)}</td>
                 <td className="num text-xs">{formatToman(order.total)}</td>
                 <td><span className={`badge ${ORDER_STATUS_TONE[order.status]}`}>{ORDER_STATUS_LABELS[order.status]}</span></td>
-                <td><Link href={`/admin/orders/${order.id}`} className="text-xs underline underline-offset-4 hover:text-accent">جزئیات</Link></td>
+                <td><Link href={adminPath(`/orders/${order.id}`)} className="text-xs underline underline-offset-4 hover:text-accent">جزئیات</Link></td>
               </tr>
             ))}
           </tbody>

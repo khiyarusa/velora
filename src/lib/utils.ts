@@ -22,10 +22,6 @@ export function range(count: number): number[] {
   return Array.from({ length: count }, (_, index) => index + 1);
 }
 
-export function adminPath(path = ""): string {
-  return `/admin${path}`;
-}
-
 export function orderStatusIsFinal(status: string): boolean {
   return status === "CANCELLED" || status === "REFUNDED" || status === "DELIVERED";
 }

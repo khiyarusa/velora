@@ -13,7 +13,7 @@ const config = { standardShipping: 49_000, expressShipping: 89_000, freeShipping
 
 function coupon(overrides: Partial<CouponLike> = {}): CouponLike {
   return {
-    code: "VELORA10",
+    code: "AZIN10",
     type: "PERCENT",
     value: 10,
     minSubtotal: 800_000,

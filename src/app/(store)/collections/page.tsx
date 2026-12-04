@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "کالکسیون‌ها",
-  description: "کالکسیون‌های ولورا بر اساس نیاز پوست و روتین روزانه.",
+  description: "کالکسیون‌های آذین بر اساس نیاز پوست و روتین روزانه.",
   alternates: { canonical: "/collections" },
 };
 

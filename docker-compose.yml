@@ -26,8 +26,10 @@ services:
       DATABASE_URL: postgresql://velora:${POSTGRES_PASSWORD}@db:5432/velora?schema=public
       SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@velora.ir}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@azin.ir}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      ADMIN_ACCESS_PATH: ${ADMIN_ACCESS_PATH:?set ADMIN_ACCESS_PATH in .env}
+      ADMIN_TOTP_SECRET: ${ADMIN_TOTP_SECRET:-}
       NODE_ENV: production
     volumes:
       - uploads:/app/public/uploads

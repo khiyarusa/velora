@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { formatDate, toPersianDigits } from "@/lib/text";
 import { Alert } from "@/components/ui/primitives";
 import { InventoryAdjust } from "@/components/admin/inventory-adjust";
+import { adminPath } from "@/lib/admin-path";
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +50,7 @@ export default async function AdminInventoryPage({
           <h1 className="text-3xl">انبار و موجودی</h1>
           <p className="mt-1 text-xs text-muted">موجودی در سطح تنوع محصول؛ هر تغییر با دلیل و اثر ثبت می‌شود.</p>
         </div>
-        <Link href="/admin/products" className="btn btn-sm">مدیریت محصولات</Link>
+        <Link href={adminPath("/products")} className="btn btn-sm">مدیریت محصولات</Link>
       </div>
       {saved ? <Alert tone="success">تغییر موجودی ثبت شد.</Alert> : null}
 
@@ -60,7 +61,7 @@ export default async function AdminInventoryPage({
         <div className="stat"><span className="text-xs text-muted">ناموجود</span><strong className="num text-danger">{toPersianDigits(outCount)}</strong></div>
       </div>
 
-      <form method="get" className="flex flex-wrap items-center gap-2 border border-rule bg-card p-3">
+      <form method="get" className="flex flex-wrap items-center gap-2 panel p-3">
         <input name="q" defaultValue={q} placeholder="محصول، تنوع یا SKU" className="input h-10 min-h-10 w-full sm:w-72" />
         <select name="stock" defaultValue={stock} className="select h-10 min-h-10 w-40 text-xs">
           <option value="">همهٔ موجودی‌ها</option>
@@ -68,10 +69,10 @@ export default async function AdminInventoryPage({
           <option value="out">ناموجود</option>
         </select>
         <button type="submit" className="btn btn-sm">فیلتر</button>
-        {q || stock ? <Link href="/admin/inventory" className="text-xs text-muted underline underline-offset-4">پاک کردن</Link> : null}
+        {q || stock ? <Link href={adminPath("/inventory")} className="text-xs text-muted underline underline-offset-4">پاک کردن</Link> : null}
       </form>
 
-      <div className="admin-table-wrap border border-rule bg-card">
+      <div className="admin-table-wrap panel">
         <table className="table min-w-[840px]">
           <thead><tr><th>محصول / تنوع</th><th>SKU</th><th>موجودی</th><th>آستانه</th><th>آخرین تغییر</th><th>عملیات</th></tr></thead>
           <tbody>
@@ -81,7 +82,7 @@ export default async function AdminInventoryPage({
               return (
                 <tr key={variant.id}>
                   <td className="text-sm">
-                    <Link href={`/admin/products/${variant.product.id}`} className="hover:text-accent">{variant.product.name}</Link>
+                    <Link href={adminPath(`/products/${variant.product.id}`)} className="hover:text-accent">{variant.product.name}</Link>
                     <span className="mt-0.5 block text-[11px] text-muted">{variant.name}</span>
                   </td>
                   <td className="text-[11px]" dir="ltr">{variant.sku}</td>
@@ -90,7 +91,7 @@ export default async function AdminInventoryPage({
                     {variant.stock === 0 ? <span className="ms-2 badge badge-danger">ناموجود</span> : low ? <span className="ms-2 badge badge-warning">کم‌موجود</span> : null}
                   </td>
                   <td className="num text-xs">{toPersianDigits(threshold)}</td>
-                  <td className="text-[10px] text-muted">{variant.movements[0] ? formatDate(variant.movements[0].createdAt, true) : "—"}</td>
+                  <td className="text-[11px] text-muted">{variant.movements[0] ? formatDate(variant.movements[0].createdAt, true) : "—"}</td>
                   <td><InventoryAdjust variantId={variant.id} name={`${variant.product.name} / ${variant.name}`} stock={variant.stock} /></td>
                 </tr>
               );
@@ -100,7 +101,7 @@ export default async function AdminInventoryPage({
         {variants.length === 0 ? <p className="p-6 text-sm text-muted">تنوعی با این فیلترها پیدا نشد.</p> : null}
       </div>
 
-      <section className="border border-rule bg-card">
+      <section className="panel">
         <div className="border-b border-rule p-5"><h2 className="text-xl">آخرین تغییرات انبار</h2></div>
         <div className="admin-table-wrap">
           <table className="table min-w-[720px]">
@@ -108,12 +109,12 @@ export default async function AdminInventoryPage({
             <tbody>
               {recentMovements.map((movement) => (
                 <tr key={movement.id}>
-                  <td className="text-[10px] text-muted">{formatDate(movement.createdAt, true)}</td>
-                  <td className="text-xs">{movement.variant.product.name}<span className="mt-0.5 block text-[10px] text-muted">{movement.variant.name}</span></td>
+                  <td className="text-[11px] text-muted">{formatDate(movement.createdAt, true)}</td>
+                  <td className="text-xs">{movement.variant.product.name}<span className="mt-0.5 block text-[11px] text-muted">{movement.variant.name}</span></td>
                   <td className={`num text-xs ${movement.delta < 0 ? "text-danger" : "text-success"}`}>{movement.delta > 0 ? "+" : ""}{toPersianDigits(movement.delta)}</td>
                   <td className="num text-xs">{movement.stockAfter === null ? "—" : toPersianDigits(movement.stockAfter)}</td>
-                  <td className="text-[10px]" dir="ltr">{movement.reason}</td>
-                  <td className="text-[10px]">{movement.orderId ? movementOrderMap.get(movement.orderId) ?? "—" : "—"}</td>
+                  <td className="text-[11px]" dir="ltr">{movement.reason}</td>
+                  <td className="text-[11px]">{movement.orderId ? movementOrderMap.get(movement.orderId) ?? "—" : "—"}</td>
                 </tr>
               ))}
             </tbody>

@@ -7,8 +7,8 @@ import { db } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "دربارهٔ ولورا",
-  description: "ولورا یک خانهٔ مراقبت پوست با فرمول‌های ساده و شفاف است؛ داستان، ارزش‌ها و رویکرد ما.",
+  title: "دربارهٔ آذین",
+  description: "آذین یک خانهٔ مراقبت پوست با فرمول‌های ساده و شفاف است؛ داستان، ارزش‌ها و رویکرد ما.",
   alternates: { canonical: "/about" },
 };
 
@@ -23,12 +23,12 @@ export default async function AboutPage() {
           <div>
             <h1>زیبایی را ساده نگه می‌داریم.</h1>
             <p className="lead mt-6">
-              ولورا با این باور شروع شد که یک روتین خوب لازم نیست پیچیده باشد؛ باید شفاف، قابل تکرار و مهربان با پوست باشد.
+              آذین با این باور شروع شد که یک روتین خوب لازم نیست پیچیده باشد؛ باید شفاف، قابل تکرار و مهربان با پوست باشد.
             </p>
           </div>
-          <div className="border border-rule bg-paper-2 p-2 sm:p-3">
-            <div className="relative aspect-[4/5] overflow-hidden">
-              <Image src="/images/editorial/hero-still.jpg" alt="طبیعت بی‌جان محصولات ولورا" width={1600} height={2000} sizes="(max-width: 1024px) 100vw, 45vw" className="h-full w-full object-cover" priority />
+          <div className="rounded-[28px] border border-rule bg-blush p-2 sm:p-3">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[22px]">
+              <Image src="/images/editorial/about-still.jpg" alt="طبیعت بی‌جان محصولات آذین" width={1600} height={2000} sizes="(max-width: 1024px) 100vw, 45vw" className="h-full w-full object-cover" priority />
             </div>
             <p className="px-1 pt-3 text-xs text-muted">کالکسیون نور، ۱۴۰۵</p>
           </div>
@@ -43,7 +43,7 @@ export default async function AboutPage() {
               {[
                 { title: "مواد را کامل می‌نویسیم", text: "فهرست مواد و هشدارها روی هر صفحهٔ محصول آمده است. اطلاعات نمایشی با برچسب مشخص می‌شوند." },
                 { title: "روتین را کوتاه نگه می‌داریم", text: "محصولی می‌سازیم که کنار بقیهٔ روتین بایستد، نه به‌جای آن. کمتر، اما دقیق‌تر." },
-                { title: "بسته‌بندی را ساده می‌کنیم", text: "شیشه، فلز و کاغذ؛ بدون جعبه‌های اضافی. هر بخش قابل بازیافت جدا می‌شود." },
+                { title: "بسته‌بندی را کم می‌کنیم", text: "بسته‌بندی ساده و خوانا؛ بدون جعبه‌های اضافی و مواد غیرضروری." },
               ].map((item, index) => (
                 <div key={item.title} className="grid gap-2 border-b border-rule py-5 sm:grid-cols-[32px_1fr] sm:gap-4">
                   <span className="num text-xs text-muted">{index + 1}</span>

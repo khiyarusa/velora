@@ -61,7 +61,7 @@ export function SettingsForm({ settings }: { settings: Record<string, string> })
     <form action={formAction} className="space-y-6">
       <FormStatus state={state} />
       {groups.map((group) => (
-        <section key={group.title} className="border border-rule bg-card p-5">
+        <section key={group.title} className="panel p-5">
           <h2 className="text-lg">{group.title}</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {group.fields.map((field) => (

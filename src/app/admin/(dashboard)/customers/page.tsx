@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { formatDate } from "@/lib/text";
 import { Alert } from "@/components/ui/primitives";
 import { toggleCustomerAction } from "@/server/actions/admin";
+import { adminPath } from "@/lib/admin-path";
 
 export const dynamic = "force-dynamic";
 
@@ -30,20 +31,20 @@ export default async function AdminCustomersPage({
       {saved ? <Alert tone="success">وضعیت مشتری تغییر کرد.</Alert> : null}
       {error ? <Alert tone="danger">{error}</Alert> : null}
 
-      <form method="get" className="flex flex-wrap items-center gap-2 border border-rule bg-card p-3">
+      <form method="get" className="flex flex-wrap items-center gap-2 panel p-3">
         <input name="q" defaultValue={q} placeholder="نام، ایمیل یا موبایل" className="input h-10 min-h-10 w-full sm:w-72" />
         <button type="submit" className="btn btn-sm">جست‌وجو</button>
-        {q ? <Link href="/admin/customers" className="text-xs text-muted underline underline-offset-4">پاک کردن</Link> : null}
+        {q ? <Link href={adminPath("/customers")} className="text-xs text-muted underline underline-offset-4">پاک کردن</Link> : null}
       </form>
 
-      <div className="admin-table-wrap border border-rule bg-card">
+      <div className="admin-table-wrap panel">
         <table className="table min-w-[780px]">
           <thead><tr><th>مشتری</th><th>موبایل</th><th>سفارش‌ها</th><th>عضویت</th><th>وضعیت</th><th>عملیات</th></tr></thead>
           <tbody>
             {customers.map((customer) => (
               <tr key={customer.id}>
                 <td className="text-sm">
-                  <Link href={`/admin/customers/${customer.id}`} className="hover:text-accent">{customer.name}</Link>
+                  <Link href={adminPath(`/customers/${customer.id}`)} className="hover:text-accent">{customer.name}</Link>
                   <span className="mt-0.5 block text-[11px] text-muted" dir="ltr">{customer.email}</span>
                 </td>
                 <td className="text-xs" dir="ltr">{customer.phone ?? "ثبت نشده"}</td>

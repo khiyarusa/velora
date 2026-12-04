@@ -97,7 +97,7 @@ export function BuyBox({
                   />
                   {variant.imageUrl ? <img src={variant.imageUrl} alt="" className="h-7 w-7 object-cover" /> : null}
                   <span>{variant.name}</span>
-                  {variant.stock <= 0 ? <span className="text-[10px] opacity-70">ناموجود</span> : null}
+                  {variant.stock <= 0 ? <span className="text-[11px] opacity-70">ناموجود</span> : null}
                 </label>
               );
             })}

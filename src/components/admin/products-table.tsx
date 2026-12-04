@@ -36,10 +36,12 @@ export function ProductsTable({
   products,
   categories,
   labels,
+  basePath,
 }: {
   products: AdminProductRow[];
   categories: Array<{ id: string; name: string }>;
   labels: Array<{ id: string; name: string }>;
+  basePath: string;
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [action, setAction] = useState("activate");
@@ -137,7 +139,7 @@ export function ProductsTable({
         </div>
       ) : null}
 
-      <div className="admin-table-wrap border border-rule bg-card">
+      <div className="admin-table-wrap panel">
         <table className="table min-w-[1050px]">
           <thead>
             <tr>
@@ -163,9 +165,9 @@ export function ProductsTable({
                       {product.image ? <Image src={product.image} alt={product.name} width={96} height={120} className="h-full w-full object-cover" /> : null}
                     </div>
                     <div className="min-w-0">
-                      <Link href={`/admin/products/${product.id}`} className="block max-w-56 truncate text-sm hover:text-accent">{product.name}</Link>
-                      <span className="mt-0.5 block text-[10px] text-muted" dir="ltr">{product.slug}</span>
-                      <span className="text-[10px] text-muted">{toPersianDigits(product.variants)} تنوع</span>
+                      <Link href={`${basePath}/products/${product.id}`} className="block max-w-56 truncate text-sm hover:text-accent">{product.name}</Link>
+                      <span className="mt-0.5 block text-[11px] text-muted" dir="ltr">{product.slug}</span>
+                      <span className="text-[11px] text-muted">{toPersianDigits(product.variants)} تنوع</span>
                     </div>
                   </div>
                 </td>
@@ -175,23 +177,23 @@ export function ProductsTable({
                   {product.salePrice ? (
                     <>
                       <span className="block text-success">{formatToman(product.salePrice)}</span>
-                      <span className="text-[10px] text-muted line-through">{formatToman(product.regularPrice)}</span>
+                      <span className="text-[11px] text-muted line-through">{formatToman(product.regularPrice)}</span>
                     </>
                   ) : formatToman(product.regularPrice)}
                 </td>
                 <td>
                   <span className={cn("num text-xs", product.stock === 0 ? "text-danger" : product.lowStock ? "text-accent" : "")}>{toPersianDigits(product.stock)}</span>
-                  {product.lowStock ? <span className="mt-0.5 block text-[9px] text-accent">کم‌موجود</span> : null}
+                  {product.lowStock ? <span className="mt-0.5 block text-[11px] text-accent">کم‌موجود</span> : null}
                 </td>
                 <td><span className={cn("badge", statusTone[product.status])}>{PRODUCT_STATUS_LABELS[product.status as keyof typeof PRODUCT_STATUS_LABELS] ?? product.status}</span></td>
                 <td>
                   <div className="flex max-w-32 flex-wrap gap-1">
-                    {product.labels.slice(0, 3).map((label) => <span key={label.id} className="badge border-0 text-[9px]" style={{ backgroundColor: label.color, color: label.textColor }}>{label.name}</span>)}
+                    {product.labels.slice(0, 3).map((label) => <span key={label.id} className="badge border-0 text-[11px]" style={{ backgroundColor: label.color, color: label.textColor }}>{label.name}</span>)}
                   </div>
                 </td>
-                <td className="text-[10px] text-muted">{product.updatedAt}</td>
+                <td className="text-[11px] text-muted">{product.updatedAt}</td>
                 <td>
-                  <Link href={`/admin/products/${product.id}`} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
+                  <Link href={`${basePath}/products/${product.id}`} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
                 </td>
               </tr>
             ))}

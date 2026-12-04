@@ -50,7 +50,7 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
 
       <div className="mx-auto mt-14 max-w-3xl border-t border-ink pt-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="text-sm">این یادداشت بخشی از ژورنال ولورا است.</p>
+          <p className="text-sm">این یادداشت بخشی از ژورنال آذین است.</p>
           <Link href="/shop" className="btn btn-sm">دیدن محصولات</Link>
         </div>
       </div>

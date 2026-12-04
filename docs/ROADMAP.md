@@ -17,6 +17,15 @@
 - Back-in-stock notifications.
 - Verified-purchase badges on reviews.
 
+## Security and operations
+
+- WebAuthn/passkey administrator login in addition to TOTP.
+- Email verification and password-reset flows.
+- Object storage (R2/S3) with signed uploads and malware scanning.
+- Redis or edge rate limiting if the app moves beyond a single PostgreSQL cluster.
+- Nonce-based Content Security Policy.
+- Automated off-host database and uploads backups with restore drills.
+
 ## Content and discovery
 
 - Full-text search with synonyms and typo tolerance.

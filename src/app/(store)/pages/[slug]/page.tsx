@@ -8,7 +8,7 @@ import { Breadcrumbs } from "@/components/ui/primitives";
 export const dynamic = "force-dynamic";
 
 const pageLinks = [
-  { slug: "about", label: "دربارهٔ ولورا", href: "/about" },
+  { slug: "about", label: "دربارهٔ آذین", href: "/about" },
   { slug: "contact", label: "تماس با ما", href: "/pages/contact" },
   { slug: "faq", label: "پرسش‌های متداول", href: "/pages/faq" },
   { slug: "shipping", label: "ارسال و تحویل", href: "/pages/shipping" },

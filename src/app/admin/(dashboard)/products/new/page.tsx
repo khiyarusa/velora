@@ -39,7 +39,7 @@ export default async function NewProductPage() {
         hairTypes: ["ALL"],
         collectionIds: [],
         labelIds: [],
-        variants: [{ name: "", sku: `VL-${Date.now().toString().slice(-8)}`, price: 0, compareAtPrice: null, stock: 0, imageUrl: null, isActive: true }],
+        variants: [{ name: "", sku: `AZ-${Date.now().toString().slice(-8)}`, price: 0, compareAtPrice: null, stock: 0, imageUrl: null, isActive: true }],
         images: [{ url: "/images/products/serum-vitamin-c.jpg", alt: "تصویر نمونهٔ محصول" }],
         ingredients: [],
         attributes: [],

@@ -5,8 +5,9 @@ import { normalizePersian } from "../src/lib/text";
 
 const prisma = new PrismaClient();
 
-const DEMO_PASSWORD = process.env.ADMIN_PASSWORD || "Velora@1404";
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@velora.ir";
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+const DEMO_PASSWORD = process.env.ADMIN_PASSWORD || (IS_PRODUCTION ? "" : "Azin@1404");
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@azin.ir";
 
 type VariantSeed = {
   name: string;
@@ -53,10 +54,10 @@ const products: ProductSeed[] = [
       "Aqua, Ascorbyl Glucoside, Propanediol, Glycerin, Ferulic Acid, Sodium Hyaluronate, Panthenol, Tocopherol, Xanthan Gum",
     warnings:
       "فقط برای استفادهٔ خارجی. از تماس با چشم پرهیز کنید. در صورت حساسیت، مصرف را متوقف کنید. در جای خشک و خنک و دور از نور مستقیم نگهداری شود.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "skincare",
-    brand: "velora-lab",
+    brand: "azin-lab",
     basePrice: 1_480_000,
     compareAtPrice: 1_780_000,
     skinTypes: ["NORMAL", "DRY", "COMBINATION"],
@@ -76,7 +77,7 @@ const products: ProductSeed[] = [
       { label: "زمان استفاده", value: "صبح" },
       { label: "فرمت", value: "قطره‌چکان شیشه‌ای" },
     ],
-    seoDescription: "سرم ویتامین C ولورا با فرولیک اسید و هیالورونیک اسید برای روشن‌تر شدن ظاهر پوست و آبرسانی روزانه.",
+    seoDescription: "سرم ویتامین C آذین با فرولیک اسید و هیالورونیک اسید برای روشن‌تر شدن ظاهر پوست و آبرسانی روزانه.",
   },
   {
     slug: "serum-niacinamide",
@@ -90,10 +91,10 @@ const products: ProductSeed[] = [
       "Aqua, Niacinamide, Zinc PCA, Glycerin, Butylene Glycol, Sodium Hyaluronate, Allantoin, Panthenol",
     warnings:
       "در صورت استفادهٔ هم‌زمان با محصولات لایه‌بردار، فاصلهٔ زمانی را رعایت کنید. فقط مصرف خارجی دارد.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "skincare",
-    brand: "velora-lab",
+    brand: "azin-lab",
     basePrice: 1_180_000,
     skinTypes: ["OILY", "COMBINATION", "NORMAL"],
     hairTypes: ["ALL"],
@@ -112,7 +113,7 @@ const products: ProductSeed[] = [
       { label: "زمان استفاده", value: "صبح و شب" },
       { label: "فرمت", value: "قطره‌چکان شیشه‌ای" },
     ],
-    seoDescription: "سرم نیاسین‌آمید ولورا با زینک PCA برای پوست چرب و مختلط؛ کمک به تعادل چربی و ظاهر منافذ.",
+    seoDescription: "سرم نیاسین‌آمید آذین با زینک PCA برای پوست چرب و مختلط؛ کمک به تعادل چربی و ظاهر منافذ.",
   },
   {
     slug: "cream-ceramide",
@@ -126,10 +127,10 @@ const products: ProductSeed[] = [
       "Aqua, Glycerin, Squalane, Ceramide NP, Cetearyl Alcohol, Panthenol, Sodium Hyaluronate, Allantoin, Tocopherol",
     warnings:
       "در یخچال نگهداری نکنید. از تماس با چشم پرهیز کنید. در صورت حساسیت مصرف را متوقف کنید.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "skincare",
-    brand: "velora-botanica",
+    brand: "azin-botanica",
     basePrice: 1_650_000,
     skinTypes: ["DRY", "SENSITIVE", "NORMAL"],
     hairTypes: ["ALL"],
@@ -148,7 +149,7 @@ const products: ProductSeed[] = [
       { label: "فرمت", value: "جار شیشه‌ای" },
       { label: "بدون عطر", value: "بله" },
     ],
-    seoDescription: "کرم سرامید ولورا برای پوست خشک و حساس؛ آبرسانی عمیق و تقویت سد طبیعی پوست.",
+    seoDescription: "کرم سرامید آذین برای پوست خشک و حساس؛ آبرسانی عمیق و تقویت سد طبیعی پوست.",
   },
   {
     slug: "gel-moisturizer",
@@ -160,10 +161,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Aqua, Glycerin, Sodium Hyaluronate, Camellia Sinensis Leaf Extract, Panthenol, Allantoin, Carbomer",
     warnings: "فقط مصرف خارجی. دور از دسترس کودکان نگهداری شود.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "skincare",
-    brand: "velora-botanica",
+    brand: "azin-botanica",
     basePrice: 980_000,
     skinTypes: ["OILY", "COMBINATION"],
     hairTypes: ["ALL"],
@@ -181,7 +182,7 @@ const products: ProductSeed[] = [
       { label: "فرمت", value: "پمپ شیشه‌ای" },
       { label: "بدون چربی", value: "بله" },
     ],
-    seoDescription: "ژل مرطوب‌کننده چای سبز ولورا؛ آبرسانی سبک و غیرچرب برای پوست چرب و مختلط.",
+    seoDescription: "ژل مرطوب‌کننده چای سبز آذین؛ آبرسانی سبک و غیرچرب برای پوست چرب و مختلط.",
   },
   {
     slug: "cleanser",
@@ -193,10 +194,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Aqua, Sodium Cocoyl Glycinate, Glycerin, Cocamidopropyl Betaine, Panthenol, Allantoin, Sodium Chloride",
     warnings: "از تماس مستقیم با چشم پرهیز کنید. در صورت تماس، با آب فراوان بشویید.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "skincare",
-    brand: "velora",
+    brand: "azin",
     basePrice: 720_000,
     skinTypes: ["ALL", "SENSITIVE", "NORMAL", "DRY", "OILY", "COMBINATION"],
     hairTypes: ["ALL"],
@@ -214,7 +215,7 @@ const products: ProductSeed[] = [
       { label: "زمان استفاده", value: "صبح و شب" },
       { label: "فرمت", value: "پمپ" },
     ],
-    seoDescription: "فوم شوینده ملایم ولورا با سورفکتانت آمینواسیدی؛ پاک‌سازی روزانهٔ پوست بدون خشکی.",
+    seoDescription: "فوم شوینده ملایم آذین با سورفکتانت آمینواسیدی؛ پاک‌سازی روزانهٔ پوست بدون خشکی.",
   },
   {
     slug: "cleansing-oil",
@@ -227,10 +228,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Helianthus Annuus Seed Oil, Squalane, Polyglyceryl-4 Oleate, Tocopherol, Lavandula Angustifolia Oil",
     warnings: "از تماس با چشم پرهیز کنید. حاوی اسانس طبیعی است؛ برای پوست حساس ابتدا تست کنید.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "skincare",
-    brand: "velora-botanica",
+    brand: "azin-botanica",
     basePrice: 890_000,
     skinTypes: ["ALL", "DRY", "SENSITIVE", "NORMAL", "OILY", "COMBINATION"],
     hairTypes: ["ALL"],
@@ -248,7 +249,7 @@ const products: ProductSeed[] = [
       { label: "فرمت", value: "پمپ شیشه‌ای" },
       { label: "امولسیون با آب", value: "بله" },
     ],
-    seoDescription: "روغن پاک‌کنندهٔ ولورا برای حذف آرایش و ضدآفتاب؛ بافت سبک و امولسیون‌شونده با آب.",
+    seoDescription: "روغن پاک‌کنندهٔ آذین برای حذف آرایش و ضدآفتاب؛ بافت سبک و امولسیون‌شونده با آب.",
   },
   {
     slug: "toner",
@@ -260,10 +261,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Aqua, Rosa Damascena Flower Water, Glycerin, Panthenol, Sodium Hyaluronate, Allantoin, Sodium PCA",
     warnings: "فقط مصرف خارجی. از نگهداری در برابر نور مستقیم پرهیز کنید.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "skincare",
-    brand: "velora",
+    brand: "azin",
     basePrice: 640_000,
     skinTypes: ["DRY", "SENSITIVE", "NORMAL", "COMBINATION"],
     hairTypes: ["ALL"],
@@ -281,7 +282,7 @@ const products: ProductSeed[] = [
       { label: "زمان استفاده", value: "صبح و شب" },
       { label: "فرمت", value: "بطری شیشه‌ای" },
     ],
-    seoDescription: "تونر آبرسان گل رز ولورا، بدون الکل، با هیالورونیک اسید و پانتول برای آماده‌سازی پوست.",
+    seoDescription: "تونر آبرسان گل رز آذین، بدون الکل، با هیالورونیک اسید و پانتول برای آماده‌سازی پوست.",
   },
   {
     slug: "sunscreen",
@@ -295,10 +296,10 @@ const products: ProductSeed[] = [
       "Aqua, Zinc Oxide, Isoamyl Laurate, Glycerin, Niacinamide, Silica, Tocopherol, Bisabolol",
     warnings:
       "این محصول جایگزین پوشش فیزیکی در برابر آفتاب نیست. از قرار گرفتن طولانی در آفتاب پرهیز کنید. دور از چشم نگه دارید.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "skincare",
-    brand: "velora-lab",
+    brand: "azin-lab",
     basePrice: 1_290_000,
     compareAtPrice: 1_450_000,
     skinTypes: ["ALL", "SENSITIVE", "OILY", "COMBINATION", "DRY", "NORMAL"],
@@ -321,7 +322,7 @@ const products: ProductSeed[] = [
       { label: "پرده", value: "مات طبیعی" },
       { label: "فرمت", value: "تیوب" },
     ],
-    seoDescription: "ضدآفتاب مینرال SPF 50 ولورا با اکسید روی؛ محافظت روزانه با پردهٔ مات و مناسب پوست حساس.",
+    seoDescription: "ضدآفتاب مینرال SPF 50 آذین با اکسید روی؛ محافظت روزانه با پردهٔ مات و مناسب پوست حساس.",
   },
   {
     slug: "clay-mask",
@@ -333,10 +334,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Kaolin, Aqua, Montmorillonite, Glycerin, Salix Nigra Bark Extract, Zinc PCA, Panthenol",
     warnings: "روی پوست زخم یا تحریک‌شده استفاده نکنید. در صورت احساس سوزش، فوراً بشویید.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "skincare",
-    brand: "velora-botanica",
+    brand: "azin-botanica",
     basePrice: 760_000,
     skinTypes: ["OILY", "COMBINATION"],
     hairTypes: ["ALL"],
@@ -354,7 +355,7 @@ const products: ProductSeed[] = [
       { label: "دفعات استفاده", value: "هفته‌ای ۱ تا ۲ بار" },
       { label: "فرمت", value: "جار سرامیکی" },
     ],
-    seoDescription: "ماسک خاک رس ولورا با کائولن و خاک رس سبز برای پوست چرب و مختلط؛ پاک‌سازی هفتگی ملایم.",
+    seoDescription: "ماسک خاک رس آذین با کائولن و خاک رس سبز برای پوست چرب و مختلط؛ پاک‌سازی هفتگی ملایم.",
   },
   {
     slug: "eye-cream",
@@ -366,10 +367,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Aqua, Glycerin, Squalane, Caffeine, Palmitoyl Tripeptide-1, Niacinamide, Panthenol, Sodium Hyaluronate",
     warnings: "فقط مصرف خارجی. از تماس با داخل چشم پرهیز کنید. برای پوست حساس بدون عطر فرمول شده است.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "skincare",
-    brand: "velora-lab",
+    brand: "azin-lab",
     basePrice: 1_240_000,
     skinTypes: ["ALL", "DRY", "SENSITIVE", "NORMAL"],
     hairTypes: ["ALL"],
@@ -387,7 +388,7 @@ const products: ProductSeed[] = [
       { label: "زمان استفاده", value: "صبح و شب" },
       { label: "فرمت", value: "جار کوچک" },
     ],
-    seoDescription: "کرم دور چشم کافئین ولورا با پپتید و اسکوالان؛ آبرسانی سبک و بدون عطر برای ناحیهٔ دور چشم.",
+    seoDescription: "کرم دور چشم کافئین آذین با پپتید و اسکوالان؛ آبرسانی سبک و بدون عطر برای ناحیهٔ دور چشم.",
   },
   {
     slug: "facial-oil",
@@ -399,10 +400,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Rosa Canina Fruit Oil, Simmondsia Chinensis Seed Oil, Squalane, Tocopherol, Rosa Damascena Flower Oil",
     warnings: "حاوی اسانس گل رز است. برای پوست حساس ابتدا تست کنید. فقط مصرف خارجی.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "skincare",
-    brand: "velora-botanica",
+    brand: "azin-botanica",
     basePrice: 1_560_000,
     skinTypes: ["DRY", "SENSITIVE", "NORMAL"],
     hairTypes: ["ALL"],
@@ -421,7 +422,7 @@ const products: ProductSeed[] = [
       { label: "فرمت", value: "قطره‌چکان شیشه‌ای" },
       { label: "منبع گیاهی", value: "بله" },
     ],
-    seoDescription: "روغن صورت گل رز ولورا با رز هیپ و جوجوبا؛ تغذیهٔ شبانه برای پوست خشک و کم‌آب.",
+    seoDescription: "روغن صورت گل رز آذین با رز هیپ و جوجوبا؛ تغذیهٔ شبانه برای پوست خشک و کم‌آب.",
   },
   {
     slug: "micellar",
@@ -433,10 +434,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Aqua, Poloxamer 184, Glycerin, Panthenol, Allantoin, Sodium Hyaluronate, Disodium EDTA",
     warnings: "از تماس با چشم پرهیز کنید. پس از استفاده درب را محکم ببندید.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "skincare",
-    brand: "velora",
+    brand: "azin",
     basePrice: 590_000,
     skinTypes: ["ALL", "SENSITIVE", "NORMAL", "DRY", "OILY", "COMBINATION"],
     hairTypes: ["ALL"],
@@ -454,7 +455,7 @@ const products: ProductSeed[] = [
       { label: "زمان استفاده", value: "هر زمان" },
       { label: "فرمت", value: "بطری" },
     ],
-    seoDescription: "آب میسلار ولورا، بدون الکل و مناسب پوست حساس؛ پاک‌سازی سریع آرایش سبک و آلودگی روزانه.",
+    seoDescription: "آب میسلار آذین، بدون الکل و مناسب پوست حساس؛ پاک‌سازی سریع آرایش سبک و آلودگی روزانه.",
   },
   {
     slug: "shampoo",
@@ -466,10 +467,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Aqua, Sodium Cocoyl Isethionate, Cocamidopropyl Betaine, Glycerin, Panthenol, Hydrolyzed Wheat Protein, Citric Acid",
     warnings: "از تماس با چشم پرهیز کنید. در صورت تماس با آب فراوان بشویید.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "hair",
-    brand: "velora",
+    brand: "azin",
     basePrice: 780_000,
     skinTypes: ["ALL"],
     hairTypes: ["ALL", "NORMAL", "DRY", "OILY", "COLORED", "CURLY"],
@@ -490,7 +491,7 @@ const products: ProductSeed[] = [
       { label: "فرمت", value: "بطری پمپی" },
       { label: "بدون سولفات", value: "بله" },
     ],
-    seoDescription: "شامپو تقویت‌کنندهٔ ولورا با سورفکتانت ملایم و پانتول؛ مناسب استفادهٔ روزانه و پوست سر حساس.",
+    seoDescription: "شامپو تقویت‌کنندهٔ آذین با سورفکتانت ملایم و پانتول؛ مناسب استفادهٔ روزانه و پوست سر حساس.",
   },
   {
     slug: "conditioner",
@@ -502,10 +503,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Aqua, Cetearyl Alcohol, Behentrimonium Methosulfate, Butyrospermum Parkii Butter, Hydrolyzed Keratin, Panthenol, Tocopherol",
     warnings: "فقط مصرف خارجی. از تماس با چشم پرهیز کنید.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "hair",
-    brand: "velora-botanica",
+    brand: "azin-botanica",
     basePrice: 820_000,
     skinTypes: ["ALL"],
     hairTypes: ["DRY", "COLORED", "NORMAL", "CURLY"],
@@ -523,7 +524,7 @@ const products: ProductSeed[] = [
       { label: "فرمت", value: "تیوب" },
       { label: "بدون سولفات", value: "بله" },
     ],
-    seoDescription: "نرم‌کنندهٔ مو ولورا با کرهٔ شی و کراتین؛ مناسب موهای خشک و رنگ‌شده برای نرمی و درخشش.",
+    seoDescription: "نرم‌کنندهٔ مو آذین با کرهٔ شی و کراتین؛ مناسب موهای خشک و رنگ‌شده برای نرمی و درخشش.",
   },
   {
     slug: "hair-mask",
@@ -535,10 +536,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Aqua, Cetearyl Alcohol, Argania Spinosa Kernel Oil, Butyrospermum Parkii Butter, Hydrolyzed Keratin, Panthenol, Glycerin",
     warnings: "از تماس با چشم پرهیز کنید. روی پوست سر حساس استفاده نکنید.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "hair",
-    brand: "velora-botanica",
+    brand: "azin-botanica",
     basePrice: 1_150_000,
     skinTypes: ["ALL"],
     hairTypes: ["DRY", "COLORED", "CURLY"],
@@ -557,7 +558,7 @@ const products: ProductSeed[] = [
       { label: "فرمت", value: "جار" },
       { label: "دفعات استفاده", value: "هفتگی" },
     ],
-    seoDescription: "ماسک مو کراتین و آرگان ولورا برای موهای خشک و رنگ‌شده؛ نرمی و مراقبت هفتگی.",
+    seoDescription: "ماسک مو کراتین و آرگان آذین برای موهای خشک و رنگ‌شده؛ نرمی و مراقبت هفتگی.",
   },
   {
     slug: "hair-oil",
@@ -569,10 +570,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Argania Spinosa Kernel Oil, Simmondsia Chinensis Seed Oil, Squalane, Tocopherol, Helianthus Annuus Seed Oil",
     warnings: "فقط مصرف خارجی. دور از دسترس کودکان نگهداری شود.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "hair",
-    brand: "velora-botanica",
+    brand: "azin-botanica",
     basePrice: 890_000,
     skinTypes: ["ALL"],
     hairTypes: ["ALL", "DRY", "COLORED", "CURLY"],
@@ -590,7 +591,7 @@ const products: ProductSeed[] = [
       { label: "فرمت", value: "قطره‌چکان" },
       { label: "منبع گیاهی", value: "بله" },
     ],
-    seoDescription: "روغن آرگان مو ولورا با جوجوبا و ویتامین E برای درخشش طبیعی و کنترل ظاهر موخوره.",
+    seoDescription: "روغن آرگان مو آذین با جوجوبا و ویتامین E برای درخشش طبیعی و کنترل ظاهر موخوره.",
   },
   {
     slug: "body-lotion",
@@ -602,10 +603,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Aqua, Glycerin, Butyrospermum Parkii Butter, Avena Sativa Kernel Extract, Cetearyl Alcohol, Panthenol, Tocopherol",
     warnings: "فقط مصرف خارجی. از تماس با چشم پرهیز کنید.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "body",
-    brand: "velora",
+    brand: "azin",
     basePrice: 690_000,
     skinTypes: ["ALL", "DRY", "NORMAL", "SENSITIVE"],
     hairTypes: ["ALL"],
@@ -626,7 +627,7 @@ const products: ProductSeed[] = [
       { label: "فرمت", value: "پمپ" },
       { label: "بدون عطر سنگین", value: "بله" },
     ],
-    seoDescription: "لوسیون بدن جو دوسر ولورا با کرهٔ شی و گلیسیرین؛ آبرسانی روزانه برای پوست خشک.",
+    seoDescription: "لوسیون بدن جو دوسر آذین با کرهٔ شی و گلیسیرین؛ آبرسانی روزانه برای پوست خشک.",
   },
   {
     slug: "body-scrub",
@@ -638,10 +639,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Sucrose, Helianthus Annuus Seed Oil, Cocos Nucifera Oil, Rosa Damascena Flower Oil, Tocopherol, Silica",
     warnings: "روی پوست زخم یا تحریک‌شده استفاده نکنید. کف حمام ممکن است لغزنده شود.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "body",
-    brand: "velora-botanica",
+    brand: "azin-botanica",
     basePrice: 740_000,
     skinTypes: ["ALL", "NORMAL", "DRY", "OILY", "COMBINATION"],
     hairTypes: ["ALL"],
@@ -659,7 +660,7 @@ const products: ProductSeed[] = [
       { label: "فرمت", value: "جار شیشه‌ای" },
       { label: "منبع گیاهی", value: "بله" },
     ],
-    seoDescription: "اسکراب بدن شکر و گل رز ولورا؛ لایه‌برداری ملایم و تغذیهٔ پوست بدن با روغن‌های گیاهی.",
+    seoDescription: "اسکراب بدن شکر و گل رز آذین؛ لایه‌برداری ملایم و تغذیهٔ پوست بدن با روغن‌های گیاهی.",
   },
   {
     slug: "hand-cream",
@@ -671,10 +672,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Aqua, Glycerin, Butyrospermum Parkii Butter, Cetearyl Alcohol, Bisabolol, Panthenol, Tocopherol",
     warnings: "فقط مصرف خارجی. دور از دسترس کودکان نگهداری شود.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "body",
-    brand: "velora",
+    brand: "azin",
     basePrice: 380_000,
     skinTypes: ["ALL", "DRY", "NORMAL"],
     hairTypes: ["ALL"],
@@ -692,7 +693,7 @@ const products: ProductSeed[] = [
       { label: "فرمت", value: "تیوب فلزی" },
       { label: "بدون عطر", value: "بله" },
     ],
-    seoDescription: "کرم دست ولورا با کرهٔ شی و بیزابولول؛ مراقبت و آبرسانی برای دست‌های خشک.",
+    seoDescription: "کرم دست آذین با کرهٔ شی و بیزابولول؛ مراقبت و آبرسانی برای دست‌های خشک.",
   },
   {
     slug: "lip-balm",
@@ -704,10 +705,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Butyrospermum Parkii Butter, Candelilla Cera, Helianthus Annuus Seed Oil, Rosa Damascena Flower Oil, Tocopherol",
     warnings: "فقط مصرف خارجی. در دمای بالای ۳۰ درجه ممکن است نرم شود.",
-    manufacturer: "آزمایشگاه ولورا",
+    manufacturer: "آزمایشگاه آذین",
     countryOfOrigin: "ایران",
     category: "body",
-    brand: "velora-botanica",
+    brand: "azin-botanica",
     basePrice: 290_000,
     skinTypes: ["ALL", "DRY", "SENSITIVE", "NORMAL"],
     hairTypes: ["ALL"],
@@ -725,7 +726,7 @@ const products: ProductSeed[] = [
       { label: "فرمت", value: "قوطی فلزی" },
       { label: "منبع گیاهی", value: "بله" },
     ],
-    seoDescription: "بالم لب گل رز ولورا با کرهٔ شی و موم کاندلیلا؛ مرطوب‌کنندهٔ بدون رنگ برای لب‌های خشک.",
+    seoDescription: "بالم لب گل رز آذین با کرهٔ شی و موم کاندلیلا؛ مرطوب‌کنندهٔ بدون رنگ برای لب‌های خشک.",
   },
   {
     slug: "foundation",
@@ -737,10 +738,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Aqua, CI 77891, Glycerin, Dimethicone, Niacinamide, Talc, Panthenol, Sodium Hyaluronate",
     warnings: "فقط مصرف خارجی. در صورت حساسیت مصرف را متوقف کنید. بعد از استفاده درب را ببندید.",
-    manufacturer: "استودیو ولورا",
+    manufacturer: "استودیو آذین",
     countryOfOrigin: "ایران",
     category: "makeup",
-    brand: "velora-studio",
+    brand: "azin-studio",
     basePrice: 1_380_000,
     skinTypes: ["ALL", "NORMAL", "DRY", "OILY", "COMBINATION"],
     hairTypes: ["ALL"],
@@ -763,7 +764,7 @@ const products: ProductSeed[] = [
       { label: "تعداد شید", value: "۳" },
       { label: "فرمت", value: "بطری پمپی" },
     ],
-    seoDescription: "کرم پودر پوست‌نما ولورا با پوشش سبک و پردهٔ مات طبیعی؛ حاوی نیاسین‌آمید و گلیسیرین.",
+    seoDescription: "کرم پودر پوست‌نما آذین با پوشش سبک و پردهٔ مات طبیعی؛ حاوی نیاسین‌آمید و گلیسیرین.",
   },
   {
     slug: "lipstick",
@@ -775,10 +776,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Ricinus Communis Seed Oil, Candelilla Cera, Butyrospermum Parkii Butter, Tocopherol, CI 77491, CI 15850",
     warnings: "فقط مصرف خارجی. در دمای بالا نگهداری نکنید.",
-    manufacturer: "استودیو ولورا",
+    manufacturer: "استودیو آذین",
     countryOfOrigin: "ایران",
     category: "makeup",
-    brand: "velora-studio",
+    brand: "azin-studio",
     basePrice: 980_000,
     skinTypes: ["ALL"],
     hairTypes: ["ALL"],
@@ -800,7 +801,7 @@ const products: ProductSeed[] = [
       { label: "فرمت", value: "استیک" },
       { label: "رنگ‌بندی", value: "زمینی" },
     ],
-    seoDescription: "رژ لب مخملی ولورا با کرهٔ شی و ویتامین E؛ رنگ‌های زمینی با پردهٔ مخملی و راحت.",
+    seoDescription: "رژ لب مخملی آذین با کرهٔ شی و ویتامین E؛ رنگ‌های زمینی با پردهٔ مخملی و راحت.",
   },
   {
     slug: "blush",
@@ -812,10 +813,10 @@ const products: ProductSeed[] = [
     ingredientsText:
       "Caprylic/Capric Triglyceride, Candelilla Cera, Butyrospermum Parkii Butter, Tocopherol, CI 77491, CI 77891",
     warnings: "فقط مصرف خارجی. در جای خنک نگهداری شود.",
-    manufacturer: "استودیو ولورا",
+    manufacturer: "استودیو آذین",
     countryOfOrigin: "ایران",
     category: "makeup",
-    brand: "velora-studio",
+    brand: "azin-studio",
     basePrice: 840_000,
     skinTypes: ["ALL", "NORMAL", "DRY", "OILY", "COMBINATION"],
     hairTypes: ["ALL"],
@@ -836,11 +837,11 @@ const products: ProductSeed[] = [
       { label: "تعداد رنگ", value: "۲" },
       { label: "فرمت", value: "کامپکت" },
     ],
-    seoDescription: "رژگونه کرمی ولورا با بافت قابل‌پخش و رنگ طبیعی؛ مناسب گونه و پلک.",
+    seoDescription: "رژگونه کرمی آذین با بافت قابل‌پخش و رنگ طبیعی؛ مناسب گونه و پلک.",
   },
   {
     slug: "perfume",
-    name: "عطر امضای ولورا",
+    name: "عطر امضای آذین",
     subtitle: "ادوپرفیوم با نت‌های مرکبات، گل رز و چوب صندل",
     description:
       "عطری گرم و آرام با آغاز مرکباتی، قلب گل رز و پایهٔ چوب صندل و مشک. برای استفادهٔ روزانه و شبانه طراحی شده است.",
@@ -849,10 +850,10 @@ const products: ProductSeed[] = [
       "Alcohol Denat., Parfum, Aqua, Limonene, Linalool, Citronellol, Geraniol, Coumarin",
     warnings:
       "قابل اشتعال است. دور از حرارت و آتش نگهداری کنید. از تماس با چشم پرهیز کنید. حاوی آلرژن‌های عطری.",
-    manufacturer: "استودیو ولورا",
+    manufacturer: "استودیو آذین",
     countryOfOrigin: "ایران",
     category: "fragrance",
-    brand: "velora-studio",
+    brand: "azin-studio",
     basePrice: 2_450_000,
     skinTypes: ["ALL"],
     hairTypes: ["ALL"],
@@ -874,14 +875,14 @@ const products: ProductSeed[] = [
       { label: "ماندگاری", value: "۶ تا ۸ ساعت" },
       { label: "فرمت", value: "بطری شیشه‌ای" },
     ],
-    seoDescription: "عطر امضای ولورا با نت‌های برگاموت، گل رز و چوب صندل؛ ادوپرفیوم گرم و آرام برای روز و شب.",
+    seoDescription: "عطر امضای آذین با نت‌های برگاموت، گل رز و چوب صندل؛ ادوپرفیوم گرم و آرام برای روز و شب.",
   },
 ];
 
 type UserSeed = { email: string; name: string; role: "CUSTOMER" | "ADMIN"; phone?: string };
 
 const userSeeds: UserSeed[] = [
-  { email: ADMIN_EMAIL, name: "مدیر ولورا", role: "ADMIN", phone: "۰۹۱۲۰۰۰۰۰۰۰" },
+  { email: ADMIN_EMAIL, name: "مدیر آذین", role: "ADMIN", phone: "۰۹۱۲۰۰۰۰۰۰۰" },
   { email: "sara@example.com", name: "سارا محمدی", role: "CUSTOMER", phone: "۰۹۱۲۱۱۱۲۲۳۳" },
   { email: "nika@example.com", name: "نیکا رضایی", role: "CUSTOMER", phone: "۰۹۳۵۴۴۴۵۵۶۶" },
   { email: "reza@example.com", name: "رضا کریمی", role: "CUSTOMER", phone: "۰۹۱۹۸۸۸۷۷۶۶" },
@@ -892,26 +893,26 @@ const categorySeeds = [
   { slug: "hair", name: "مراقبت مو", description: "شست‌وشو، تغذیه و مراقبت از مو و پوست سر." },
   { slug: "body", name: "مراقبت بدن", description: "لوسیون، اسکراب، مراقبت دست و لب." },
   { slug: "makeup", name: "آرایش", description: "رنگ و پردهٔ طبیعی برای آرایش روزانه." },
-  { slug: "fragrance", name: "عطر", description: "رایحه‌های امضای ولورا." },
+  { slug: "fragrance", name: "عطر", description: "رایحه‌های امضای آذین." },
   { slug: "skincare-cleansing", name: "پاک‌سازی پوست", description: "شوینده، میسلار و روغن پاک‌کننده.", parent: "skincare" },
   { slug: "skincare-treatments", name: "سرم و درمان", description: "سرم، ماسک و مراقبت هدفمند.", parent: "skincare" },
   { slug: "hair-wash", name: "شست‌وشوی مو", description: "شامپو و نرم‌کننده.", parent: "hair" },
 ];
 
 const labelSeeds = [
-  { slug: "new-arrival", name: "تازه رسیده", color: "#5F6F52", textColor: "#F4EDE3", sortOrder: 0 },
-  { slug: "best-seller", name: "پرفروش", color: "#514235", textColor: "#F4EDE3", sortOrder: 1 },
-  { slug: "limited-edition", name: "محدود", color: "#7A4F34", textColor: "#F4EDE3", sortOrder: 2 },
-  { slug: "special-offer", name: "پیشنهاد ویژه", color: "#8A5A44", textColor: "#F4EDE3", sortOrder: 3 },
-  { slug: "editors-choice", name: "انتخاب سردبیر", color: "#4F5B63", textColor: "#F4EDE3", sortOrder: 4 },
-  { slug: "almost-sold-out", name: "آخرین موجودی", color: "#B89B83", textColor: "#2A211B", sortOrder: 5 },
+  { slug: "new-arrival", name: "تازه رسیده", color: "#2F7D5B", textColor: "#FFFFFF", sortOrder: 0 },
+  { slug: "best-seller", name: "پرفروش", color: "#C52E66", textColor: "#FFFCFA", sortOrder: 1 },
+  { slug: "limited-edition", name: "محدود", color: "#7A3E8F", textColor: "#FFFCFA", sortOrder: 2 },
+  { slug: "special-offer", name: "پیشنهاد ویژه", color: "#B42318", textColor: "#FFFCFA", sortOrder: 3 },
+  { slug: "editors-choice", name: "انتخاب سردبیر", color: "#3A5A78", textColor: "#FFFFFF", sortOrder: 4 },
+  { slug: "almost-sold-out", name: "آخرین موجودی", color: "#A65B00", textColor: "#FFFFFF", sortOrder: 5 },
 ];
 
 const brandSeeds = [
-  { slug: "velora", name: "VELORA", description: "خط اصلی مراقبت روزانهٔ ولورا.", country: "ایران", sort: 0 },
-  { slug: "velora-lab", name: "VELORA LAB", description: "فرمولاسیون‌های هدفمند با فعال‌های آزمایشگاهی.", country: "ایران", sort: 1 },
-  { slug: "velora-botanica", name: "VELORA BOTANICA", description: "خط گیاهی با روغن‌ها و عصاره‌های طبیعی.", country: "ایران", sort: 2 },
-  { slug: "velora-studio", name: "VELORA STUDIO", description: "آرایش و عطر با نگاه استودیویی.", country: "ایران", sort: 3 },
+  { slug: "azin", name: "AZIN", description: "خط اصلی مراقبت روزانهٔ آذین.", country: "ایران", sort: 0 },
+  { slug: "azin-lab", name: "AZIN LAB", description: "فرمولاسیون‌های هدفمند با فعال‌های آزمایشگاهی.", country: "ایران", sort: 1 },
+  { slug: "azin-botanica", name: "AZIN BOTANICA", description: "خط گیاهی با روغن‌ها و عصاره‌های طبیعی.", country: "ایران", sort: 2 },
+  { slug: "azin-studio", name: "AZIN STUDIO", description: "آرایش و عطر با نگاه استودیویی.", country: "ایران", sort: 3 },
 ];
 
 const collectionSeeds = [
@@ -970,8 +971,8 @@ const articleSeeds = [
 ];
 
 const pageSeeds = [
-  { slug: "about", title: "دربارهٔ ولورا", body: "ولورا یک خانهٔ مراقبت پوست است که با این باور شروع شد که روتین خوب باید ساده، شفاف و قابل تکرار باشد.\n\nما محصولات را در ایران فرموله می‌کنیم و مواد اولیه را با تمرکز بر تحمل‌پذیری و شفافیت انتخاب می‌کنیم. اطلاعات کامل مواد روی هر صفحهٔ محصول آمده است.\n\nاین وب‌سایت یک پروژهٔ نمایشی است و محصولات و اطلاعات آن واقعی نیستند." },
-  { slug: "contact", title: "تماس با ما", body: "برای پرسش دربارهٔ سفارش، محصول یا همکاری، به hello@velora.example بنویسید.\n\nتلفن پشتیبانی: ۰۲۱-۰۰۰۰۰۰۰۰ (نمایشی)\n\nشنبه تا چهارشنبه، ۱۰ تا ۱۸." },
+  { slug: "about", title: "دربارهٔ آذین", body: "آذین یک خانهٔ مراقبت پوست است که با این باور شروع شد که روتین خوب باید ساده، شفاف و قابل تکرار باشد.\n\nما محصولات را در ایران فرموله می‌کنیم و مواد اولیه را با تمرکز بر تحمل‌پذیری و شفافیت انتخاب می‌کنیم. اطلاعات کامل مواد روی هر صفحهٔ محصول آمده است.\n\nاین وب‌سایت یک پروژهٔ نمایشی است و محصولات و اطلاعات آن واقعی نیستند." },
+  { slug: "contact", title: "تماس با ما", body: "برای پرسش دربارهٔ سفارش، محصول یا همکاری، به hello@azin.example بنویسید.\n\nتلفن پشتیبانی: ۰۲۱-۰۰۰۰۰۰۰۰ (نمایشی)\n\nشنبه تا چهارشنبه، ۱۰ تا ۱۸." },
   { slug: "shipping", title: "ارسال و تحویل", body: "سفارش‌ها در تهران با پیک و در شهرستان‌ها با پست ارسال می‌شوند. زمان آماده‌سازی یک تا دو روز کاری است.\n\nهزینهٔ ارسال استاندارد ۴۹٬۰۰۰ تومان و ارسال سریع ۸۹٬۰۰۰ تومان است. سفارش‌های بالای ۱٬۵۰۰٬۰۰۰ تومان ارسال رایگان دارند.\n\nاین اطلاعات نمایشی است و در پنل مدیریت قابل تغییر است." },
   { slug: "returns", title: "بازگشت کالا", body: "محصولات بازنشده تا ۷ روز پس از تحویل قابل بازگشت هستند. محصولاتی که مهر بهداشتی آن‌ها باز شده باشد، به دلیل مسائل بهداشتی قابل بازگشت نیستند.\n\nبرای شروع بازگشت، شمارهٔ سفارش را به پشتیبانی ارسال کنید. این سیاست نمایشی است." },
   { slug: "privacy", title: "حریم خصوصی", body: "اطلاعات حساب و سفارش‌ها فقط برای ارائهٔ خدمات فروشگاه استفاده می‌شود. رمز عبور به‌صورت هش‌شده ذخیره می‌شود و اطلاعات کارت بانکی در این نسخهٔ نمایشی دریافت نمی‌شود.\n\nاین متن یک نمونهٔ نمایشی است و پیش از استفادهٔ تجاری باید با مشاور حقوقی بازبینی شود." },
@@ -980,7 +981,17 @@ const pageSeeds = [
 ];
 
 async function main() {
-  console.log("Seeding VELORA…");
+  if (IS_PRODUCTION && process.env.ALLOW_DESTRUCTIVE_SEED !== "true") {
+    throw new Error(
+      "Refusing to run the destructive demo seed in production. " +
+      "Set ALLOW_DESTRUCTIVE_SEED=true only for a disposable staging database after a verified backup.",
+    );
+  }
+  if (!DEMO_PASSWORD) {
+    throw new Error("ADMIN_PASSWORD is required when seeding outside local development.");
+  }
+
+  console.log("Seeding AZIN demo data (this deletes existing demo records)…");
 
   // Clean in dependency-safe order.
   await prisma.order.deleteMany();
@@ -1107,10 +1118,10 @@ async function main() {
         hairTypes: p.hairTypes,
         purposes: p.purposes,
         searchText: normalizePersian(
-          [p.name, p.subtitle, p.description, p.ingredientsText, p.purposes.join(" "), p.category, "VELORA"].join(" "),
+          [p.name, p.subtitle, p.description, p.ingredientsText, p.purposes.join(" "), p.category, "AZIN"].join(" "),
         ),
         isFeatured: Boolean(p.featured),
-        seoTitle: `${p.name} | VELORA`,
+        seoTitle: `${p.name} | AZIN`,
         seoDescription: p.seoDescription,
         images: {
           create: [
@@ -1120,7 +1131,7 @@ async function main() {
         variants: {
           create: p.variants.map((v, index) => ({
             name: v.name,
-            sku: `VL-${p.slug.toUpperCase().replace(/-/g, "").slice(0, 12)}-${index + 1}`,
+            sku: `AZ-${p.slug.toUpperCase().replace(/-/g, "").slice(0, 12)}-${index + 1}`,
             price: v.price ?? p.basePrice,
             compareAtPrice: v.compareAtPrice ?? (v.price ? undefined : p.compareAtPrice),
             imageUrl: `/images/products/${p.slug}.jpg`,
@@ -1215,8 +1226,8 @@ async function main() {
   const coupons = await Promise.all([
     prisma.coupon.create({
       data: {
-        code: "VELORA10",
-        internalName: "کد معرفی ولورا",
+        code: "AZIN10",
+        internalName: "کد معرفی آذین",
         title: "ده درصد تخفیف",
         description: "ده درصد تخفیف برای سفارش‌های بالای ۸۰۰٬۰۰۰ تومان",
         type: "PERCENT",
@@ -1273,7 +1284,7 @@ async function main() {
       title: "کمپین نور",
       description: "کمپین خودکار پانزده درصدی روی محصولات کالکسیون نور",
       message: "برای صبح‌های روشن: ۱۵٪ تخفیف روی انتخاب‌های کالکسیون نور تا پایان ماه.",
-      bannerImage: "/images/editorial/oil-rosemary.jpg",
+      bannerImage: "/images/editorial/campaign-glow.jpg",
       type: "PERCENT",
       scope: "PRODUCTS",
       automatic: true,
@@ -1347,8 +1358,8 @@ async function main() {
   await prisma.banner.createMany({
     data: [
       {
-        title: "زیبایی، امضای توست.",
-        subtitle: "مراقبتی ساده و شفاف برای پوست، ساخته‌شده در ایران.",
+        title: "زیبایی، هر روز تازه.",
+        subtitle: "مراقبت روشن و ساده برای پوست، مو و بدن؛ ساخته‌شده برای تکرار روزانه.",
         imageUrl: "/images/editorial/hero-still.jpg",
         href: "/shop",
         placement: "home",
@@ -1370,13 +1381,13 @@ async function main() {
   await prisma.page.createMany({ data: pageSeeds.map((p) => ({ ...p, isPublished: true })) });
 
   const settings: Record<string, string> = {
-    "store.name": "VELORA",
-    "store.slogan": "زیبایی، امضای توست.",
-    "store.description": "خانهٔ مراقبت پوست و زیبایی ولورا؛ فرمول‌های ساده، شفاف و قابل تکرار.",
-    "store.email": "hello@velora.example",
+    "store.name": "AZIN",
+    "store.slogan": "زیبایی، هر روز تازه.",
+    "store.description": "خانهٔ مراقبت پوست و زیبایی آذین؛ فرمول‌های ساده، شفاف و قابل تکرار.",
+    "store.email": "hello@azin.example",
     "store.phone": "۰۲۱-۰۰۰۰۰۰۰۰",
     "store.address": "تهران، خیابان ولیعصر، پلاک ۱۲ (نمایشی)",
-    "store.instagram": "https://instagram.com/velora.example",
+    "store.instagram": "https://instagram.com/azin.example",
     "store.telegram": "https://t.me/Mozrd",
     "store.hours": "شنبه تا چهارشنبه، ۱۰ تا ۱۸",
     "shipping.standard": "49000",
@@ -1391,8 +1402,8 @@ async function main() {
     "payments.simulated": "true",
     "returns.days": "7",
     "store.announcement": "ارسال رایگان برای سفارش‌های بالای ۱٬۵۰۰٬۰۰۰ تومان",
-    "seo.title": "VELORA | زیبایی، امضای توست.",
-    "seo.description": "ولورا، خانهٔ مراقبت پوست و زیبایی: سرم، مرطوب‌کننده، ضدآفتاب، مراقبت مو و آرایش با فرمول‌های شفاف و ساده.",
+    "seo.title": "آذین | مراقبت پوست، هر روز تازه.",
+    "seo.description": "آذین، خانهٔ مراقبت پوست و زیبایی: سرم، مرطوب‌کننده، ضدآفتاب، مراقبت مو و آرایش با فرمول‌های روشن، ساده و قابل تکرار.",
   };
   await prisma.storeSetting.createMany({ data: Object.entries(settings).map(([key, value]) => ({ key, value })) });
 
@@ -1402,7 +1413,7 @@ async function main() {
 
   // Demo orders so the dashboard has real records (all labelled as demonstration data).
   const orderPlans = [
-    { email: "sara@example.com", userId: sara.id, status: "DELIVERED" as const, daysAgo: 9, items: [["serum-vitamin-c", 1], ["cream-ceramide", 1]], coupon: "VELORA10" },
+    { email: "sara@example.com", userId: sara.id, status: "DELIVERED" as const, daysAgo: 9, items: [["serum-vitamin-c", 1], ["cream-ceramide", 1]], coupon: "AZIN10" },
     { email: "nika@example.com", userId: nika.id, status: "SHIPPED" as const, daysAgo: 6, items: [["sunscreen", 2], ["micellar", 1]] },
     { email: "reza@example.com", userId: reza.id, status: "PROCESSING" as const, daysAgo: 3, items: [["perfume", 1]] },
     { email: "sara@example.com", userId: sara.id, status: "AWAITING_PAYMENT" as const, daysAgo: 1, items: [["facial-oil", 1], ["lip-balm", 2]] },
@@ -1423,7 +1434,7 @@ async function main() {
         variantId: variant.id,
         productName: full.name,
         variantName: variant.name,
-        sku: `VL-${String(slug).toUpperCase().replace(/-/g, "").slice(0, 12)}-1`,
+        sku: `AZ-${String(slug).toUpperCase().replace(/-/g, "").slice(0, 12)}-1`,
         imageUrl: `/images/products/${slug}.jpg`,
         unitPrice: variant.price,
         quantity: Number(qty),
@@ -1442,7 +1453,7 @@ async function main() {
 
     const order = await prisma.order.create({
       data: {
-        number: `VL-1405-${1000 + orderIndex}`,
+        number: `AZ-1405-${1000 + orderIndex}`,
         userId: plan.userId,
         email: plan.email,
         status: plan.status,
@@ -1515,13 +1526,13 @@ async function main() {
       { actorId: admin.id, action: "seed", entity: "store", entityId: null, meta: { note: "دادهٔ نمایشی اولیه" }, createdAt: new Date(Date.now() - 2 * 86400000) },
       { actorId: admin.id, action: "promotion.create", entity: "promotion", entityId: "campaign-light", meta: { title: "کمپین نور" }, createdAt: new Date(Date.now() - 2 * 86400000) },
       { actorId: admin.id, action: "product.update", entity: "product", entityId: "serum-vitamin-c", meta: { name: "سرم روشن‌کننده" }, createdAt: new Date(Date.now() - 3 * 86400000) },
-      { actorId: admin.id, action: "order.status", entity: "order", entityId: "VL-1405-1003", meta: { from: "PAID", to: "PROCESSING" }, createdAt: new Date(Date.now() - 2 * 86400000) },
-      { actorId: admin.id, action: "inventory.adjust", entity: "variant", entityId: "VL-PERFUME-2", meta: { note: "اصلاح شمارش" }, createdAt: new Date(Date.now() - 86400000) },
+      { actorId: admin.id, action: "order.status", entity: "order", entityId: "AZ-1405-1003", meta: { from: "PAID", to: "PROCESSING" }, createdAt: new Date(Date.now() - 2 * 86400000) },
+      { actorId: admin.id, action: "inventory.adjust", entity: "variant", entityId: "AZ-PERFUME-2", meta: { note: "اصلاح شمارش" }, createdAt: new Date(Date.now() - 86400000) },
     ],
   });
 
   console.log(`Seeded ${products.length} products, ${userSeeds.length} users, ${orderPlans.length} demo orders.`);
-  console.log(`Admin: ${ADMIN_EMAIL} / ${DEMO_PASSWORD}`);
+  if (!IS_PRODUCTION) console.log(`Demo admin: ${ADMIN_EMAIL} / ${DEMO_PASSWORD}`);
 }
 
 main()

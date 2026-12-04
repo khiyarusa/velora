@@ -14,7 +14,7 @@ type RecentItem = {
   imageAlt: string;
 };
 
-const KEY = "velora_recent_products";
+const KEY = "azin_recent_products";
 
 export function RecentlyViewed({ current }: { current: RecentItem }) {
   const [items, setItems] = useState<RecentItem[]>([]);

@@ -94,7 +94,7 @@ export function RegisterForm({ next }: { next?: string }) {
   );
 }
 
-export function AdminLoginForm() {
+export function AdminLoginForm({ requiresTotp = false }: { requiresTotp?: boolean }) {
   const [state, formAction, pending] = useActionState<AuthState, FormData>(adminLoginAction, null);
 
   return (
@@ -107,6 +107,13 @@ export function AdminLoginForm() {
         <label htmlFor="admin-password">رمز عبور</label>
         <PasswordField id="admin-password" name="password" autoComplete="current-password" />
       </div>
+      {requiresTotp ? (
+        <div className="field">
+          <label htmlFor="admin-totp">کد تأیید دومرحله‌ای</label>
+          <input id="admin-totp" name="totp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} className="input text-center tracking-[0.4em]" dir="ltr" placeholder="000000" />
+          <p className="text-xs text-muted">کد ۶ رقمی برنامهٔ احراز هویت را وارد کنید.</p>
+        </div>
+      ) : null}
       <FormStatus state={state} />
       <button type="submit" disabled={pending} className="btn btn-primary w-full">
         {pending ? "در حال ورود" : "ورود به پنل مدیریت"}

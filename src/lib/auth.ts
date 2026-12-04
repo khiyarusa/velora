@@ -5,6 +5,8 @@ import { createHmac, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { SESSION_COOKIE, SESSION_DAYS } from "@/lib/constants";
+import { adminPath } from "@/lib/admin-path";
+import { getSessionSecret } from "@/lib/env";
 import type { Role } from "@prisma/client";
 
 export type SessionUser = {
@@ -16,8 +18,7 @@ export type SessionUser = {
   isActive: boolean;
 };
 
-const sessionSecret = process.env.SESSION_SECRET || "velora-development-session-secret";
-const hashToken = (token: string) => createHmac("sha256", sessionSecret).update(token).digest("hex");
+const hashToken = (token: string) => createHmac("sha256", getSessionSecret()).update(token).digest("hex");
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 12);
@@ -90,7 +91,7 @@ export async function requireUser(nextPath = "/account"): Promise<SessionUser> {
 
 export async function requireAdmin(): Promise<SessionUser> {
   const user = await getSessionUser();
-  if (!user) redirect("/admin/login");
+  if (!user) redirect(adminPath("/login"));
   if (user.role !== "ADMIN") redirect("/");
   return user;
 }

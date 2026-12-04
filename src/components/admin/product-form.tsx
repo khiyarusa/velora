@@ -94,7 +94,7 @@ export function ProductForm({
         setUploadStatus(`${index + 1} از ${all.length}`);
         const body = new FormData();
         body.set("file", all[index]);
-        const response = await fetch("/api/admin/upload", { method: "POST", body });
+        const response = await fetch("/api/uploads", { method: "POST", body });
         const data = (await response.json()) as { url?: string; error?: string };
         if (!response.ok || !data.url) throw new Error(data.error ?? "بارگذاری تصویر ممکن نشد.");
         setImages((list) => [...list, { url: data.url!, alt: name || "تصویر محصول" }]);
@@ -141,9 +141,26 @@ export function ProductForm({
 
       <FormStatus state={state} />
 
+      <nav className="flex flex-wrap items-center gap-2 rounded-2xl panel p-3" aria-label="بخش‌های محصول">
+        <span className="px-2 text-[11px] text-muted">بخش‌های محصول</span>
+        {[
+          ["#product-main", "اطلاعات"],
+          ["#product-variants", "تنوع و قیمت"],
+          ["#product-images", "تصاویر"],
+          ["#product-ingredients", "ترکیبات"],
+          ["#product-attributes", "مشخصات"],
+          ["#product-usage", "استفاده"],
+          ["#product-collections", "کالکسیون"],
+          ["#product-labels", "برچسب"],
+          ["#product-seo", "SEO"],
+        ].map(([href, label]) => (
+          <a key={href} href={href} className="rounded-full border border-rule px-3 py-1.5 text-[11px] text-ink-2 transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent">{label}</a>
+        ))}
+      </nav>
+
       <div className="grid gap-8 xl:grid-cols-[1.35fr_0.65fr]">
         <div className="space-y-8">
-          <section className="border border-rule bg-card p-5">
+          <section id="product-main" className="panel scroll-mt-28 p-5">
             <h2 className="text-lg">اطلاعات اصلی</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div className="field sm:col-span-2">
@@ -200,12 +217,12 @@ export function ProductForm({
             </div>
           </section>
 
-          <section className="border border-rule bg-card p-5">
+          <section id="product-variants" className="panel scroll-mt-28 p-5">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-lg">تنوع‌ها و قیمت</h2>
               <button
                 type="button"
-                onClick={() => setVariants((list) => [...list, { name: "", sku: `VL-${Date.now().toString().slice(-8)}`, price: 0, compareAtPrice: null, stock: 0, imageUrl: null, isActive: true }])}
+                onClick={() => setVariants((list) => [...list, { name: "", sku: `AZ-${Date.now().toString().slice(-8)}`, price: 0, compareAtPrice: null, stock: 0, imageUrl: null, isActive: true }])}
                 className="btn btn-sm"
               >
                 <Plus className="h-3.5 w-3.5" /> افزودن تنوع
@@ -252,7 +269,7 @@ export function ProductForm({
             </div>
           </section>
 
-          <section className="border border-rule bg-card p-5">
+          <section id="product-images" className="panel scroll-mt-28 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg">تصاویر</h2>
               <label className="btn btn-sm cursor-pointer">
@@ -266,13 +283,13 @@ export function ProductForm({
                 <div key={`${image.url}-${index}`} className="border border-rule p-2">
                   <div className="relative aspect-[4/5] bg-paper-2">
                     <img src={image.url} alt={image.alt} className="h-full w-full object-cover" />
-                    {index === 0 ? <span className="absolute start-1 top-1 badge badge-accent text-[10px]">تصویر اصلی</span> : null}
+                    {index === 0 ? <span className="absolute start-1 top-1 badge badge-accent text-[11px]">تصویر اصلی</span> : null}
                   </div>
                   <input value={image.alt} onChange={(event) => setImages((list) => list.map((row, i) => i === index ? { ...row, alt: event.target.value } : row))} className="input mt-2 h-9 min-h-9 text-xs" placeholder="متن جایگزین" />
                   <div className="mt-2 flex items-center gap-1">
                     <button type="button" disabled={index === 0} onClick={() => moveImage(index, -1)} className="icon-btn h-8 w-8 disabled:opacity-30" aria-label="تصویر قبلی"><ArrowUp className="h-3.5 w-3.5" /></button>
                     <button type="button" disabled={index === images.length - 1} onClick={() => moveImage(index, 1)} className="icon-btn h-8 w-8 disabled:opacity-30" aria-label="تصویر بعدی"><ArrowDown className="h-3.5 w-3.5" /></button>
-                    <input value={image.url} onChange={(event) => setImages((list) => list.map((row, i) => i === index ? { ...row, url: event.target.value } : row))} className="input h-8 min-h-8 flex-1 text-[10px]" dir="ltr" />
+                    <input value={image.url} onChange={(event) => setImages((list) => list.map((row, i) => i === index ? { ...row, url: event.target.value } : row))} className="input h-8 min-h-8 flex-1 text-[11px]" dir="ltr" />
                     <button type="button" disabled={images.length === 1} onClick={() => setImages((list) => list.filter((_, i) => i !== index))} className="icon-btn h-8 w-8 text-muted hover:text-danger" aria-label="حذف تصویر"><Trash2 className="h-3.5 w-3.5" /></button>
                   </div>
                 </div>
@@ -284,7 +301,7 @@ export function ProductForm({
             </div>
           </section>
 
-          <section className="border border-rule bg-card p-5">
+          <section id="product-ingredients" className="panel scroll-mt-28 p-5">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-lg">ترکیبات</h2>
               <button type="button" onClick={() => setIngredients((list) => [...list, { name: "", note: "" }])} className="btn btn-sm"><Plus className="h-3.5 w-3.5" /> افزودن</button>
@@ -304,7 +321,7 @@ export function ProductForm({
             </div>
           </section>
 
-          <section className="border border-rule bg-card p-5">
+          <section id="product-attributes" className="panel scroll-mt-28 p-5">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-lg">مشخصات</h2>
               <button type="button" onClick={() => setAttributes((list) => [...list, { label: "", value: "" }])} className="btn btn-sm"><Plus className="h-3.5 w-3.5" /> افزودن</button>
@@ -320,7 +337,7 @@ export function ProductForm({
             </div>
           </section>
 
-          <section className="border border-rule bg-card p-5">
+          <section id="product-usage" className="panel scroll-mt-28 p-5">
             <h2 className="text-lg">استفاده، هشدار و سازنده</h2>
             <div className="mt-4 grid gap-4">
               <div className="field"><label htmlFor="howToUse">روش استفاده</label><textarea id="howToUse" name="howToUse" rows={3} defaultValue={initial.howToUse} className="textarea" /></div>
@@ -334,7 +351,7 @@ export function ProductForm({
         </div>
 
         <aside className="space-y-6">
-          <section className="border border-rule bg-card p-5">
+          <section id="product-suitable" className="panel scroll-mt-28 p-5">
             <h2 className="text-lg">مناسب برای</h2>
             <p className="mt-1 text-xs text-muted">نوع پوست</p>
             <div className="mt-3 grid gap-2">
@@ -350,7 +367,7 @@ export function ProductForm({
             </div>
           </section>
 
-          <section className="border border-rule bg-card p-5">
+          <section id="product-collections" className="panel scroll-mt-28 p-5">
             <h2 className="text-lg">کالکسیون‌ها</h2>
             <div className="mt-3 grid gap-2">
               {collections.map((collection) => (
@@ -359,7 +376,7 @@ export function ProductForm({
             </div>
           </section>
 
-          <section className="border border-rule bg-card p-5">
+          <section id="product-labels" className="panel scroll-mt-28 p-5">
             <h2 className="text-lg">برچسب‌های بازاریابی</h2>
             <div className="mt-3 grid gap-2">
               {labels.length === 0 ? <p className="text-xs text-muted">هنوز برچسبی ساخته نشده است.</p> : null}
@@ -372,7 +389,7 @@ export function ProductForm({
             </div>
           </section>
 
-          <section className="border border-rule bg-card p-5">
+          <section id="product-seo" className="panel scroll-mt-28 p-5">
             <h2 className="text-lg">SEO</h2>
             <div className="mt-4 grid gap-4">
               <div className="field"><label htmlFor="seoTitle">عنوان متا</label><input id="seoTitle" name="seoTitle" defaultValue={initial.seoTitle} className="input" /></div>
@@ -384,6 +401,11 @@ export function ProductForm({
             تصویرها با فرمت WebP ذخیره می‌شوند. برای فروشگاه واقعی، از فضای ابری استفاده کنید؛ مسیر محلی فقط برای نسخهٔ نمایشی است.
           </div>
         </aside>
+      </div>
+
+      <div className="sticky bottom-3 z-20 flex flex-wrap items-center gap-3 rounded-2xl border border-rule bg-card p-3 shadow-[var(--shadow-card)]">
+        <button type="submit" disabled={pending} className="btn btn-primary">{pending ? "در حال ذخیره" : initial.id ? "ذخیرهٔ تغییرات" : "ساخت محصول"}</button>
+        <span className="text-xs text-muted">پس از ذخیره به فهرست محصولات برمی‌گردید.</span>
       </div>
     </form>
   );

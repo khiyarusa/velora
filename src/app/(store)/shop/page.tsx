@@ -10,7 +10,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const q = Array.isArray(params.q) ? params.q[0] : params.q;
   return {
     title: q ? `جست‌وجو برای ${q}` : "فروشگاه",
-    description: "همهٔ محصولات مراقبت پوست، مو، بدن، آرایش و عطر ولورا.",
+    description: "همهٔ محصولات مراقبت پوست، مو، بدن، آرایش و عطر آذین.",
     alternates: { canonical: "/shop" },
   };
 }

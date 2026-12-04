@@ -4,9 +4,9 @@ import { SimulatedPaymentProvider, getPaymentProvider } from "@/lib/payments";
 describe("payment provider abstraction", () => {
   it("creates a pending simulated intent", async () => {
     const provider = getPaymentProvider();
-    const intent = await provider.createIntent({ orderNumber: "VL-1405-9999", amount: 1_000_000 });
+    const intent = await provider.createIntent({ orderNumber: "AZ-1405-9999", amount: 1_000_000 });
     expect(intent).toMatchObject({ provider: "simulated", status: "PENDING", simulated: true });
-    expect(intent.reference).toContain("VL-1405-9999");
+    expect(intent.reference).toContain("AZ-1405-9999");
   });
 
   it("confirms a positive amount", async () => {

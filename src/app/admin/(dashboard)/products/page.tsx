@@ -8,6 +8,7 @@ import { PRODUCT_STATUS_LABELS } from "@/lib/constants";
 import { Pagination } from "@/components/ui/pagination";
 import { Alert } from "@/components/ui/primitives";
 import { ProductsTable, type AdminProductRow } from "@/components/admin/products-table";
+import { adminPath } from "@/lib/admin-path";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ function buildHref(params: Record<string, string | undefined>, overrides: Record
   const query = new URLSearchParams();
   Object.entries(merged).forEach(([key, value]) => { if (value) query.set(key, value); });
   const qs = query.toString();
-  return `/admin/products${qs ? `?${qs}` : ""}`;
+  return adminPath(`/products${qs ? `?${qs}` : ""}`);
 }
 
 export default async function AdminProductsPage({
@@ -104,15 +105,15 @@ export default async function AdminProductsPage({
           <p className="mt-1 text-xs text-muted">{toPersianDigits(total)} محصول • {toPersianDigits(products.filter((product) => product.status === "DRAFT").length)} پیش‌نویس در این صفحه</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/admin/inventory" className="btn btn-sm">موجودی</Link>
-          <Link href="/admin/products/new" className="btn btn-sm btn-primary"><Plus className="h-4 w-4" /> محصول جدید</Link>
+          <Link href={adminPath("/inventory")} className="btn btn-sm">موجودی</Link>
+          <Link href={adminPath("/products/new")} className="btn btn-sm btn-primary"><Plus className="h-4 w-4" /> محصول جدید</Link>
         </div>
       </div>
 
       {raw.save ? <Alert tone="success">{raw.save === "created" ? "محصول ساخته شد." : "محصول به‌روزرسانی شد."}</Alert> : null}
       {raw.error ? <Alert tone="danger">{raw.error}</Alert> : null}
 
-      <form method="get" className="grid gap-2 border border-rule bg-card p-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.7fr_0.7fr_0.7fr_0.7fr_auto]">
+      <form method="get" className="grid gap-2 panel p-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.7fr_0.7fr_0.7fr_0.7fr_auto]">
         <input name="q" defaultValue={q} placeholder="جست‌وجوی نام، نامک یا SKU" className="input h-10 min-h-10" />
         <select name="status" defaultValue={status} className="select h-10 min-h-10 text-xs" aria-label="وضعیت">
           <option value="">همهٔ وضعیت‌ها</option>
@@ -143,7 +144,7 @@ export default async function AdminProductsPage({
         </div>
       </form>
 
-      <ProductsTable products={rows} categories={categories} labels={labels} />
+      <ProductsTable products={rows} categories={categories} labels={labels} basePath={adminPath("")} />
 
       <Pagination page={page} totalPages={totalPages} buildHref={(nextPage) => buildHref(params, { page: String(nextPage) })} />
     </div>

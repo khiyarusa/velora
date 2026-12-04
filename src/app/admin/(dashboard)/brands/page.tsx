@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { Alert } from "@/components/ui/primitives";
 import { ConfirmAction } from "@/components/admin/confirm-action";
 import { deleteBrandAction, saveBrandAction } from "@/server/actions/admin";
+import { adminPath } from "@/lib/admin-path";
 
 export const dynamic = "force-dynamic";
 
@@ -19,14 +20,14 @@ export default async function AdminBrandsPage({
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl">برندها</h1>
-        <p className="mt-1 text-xs text-muted">برندهای خانهٔ ولورا؛ برای فیلتر فروشگاه استفاده می‌شوند.</p>
+        <p className="mt-1 text-xs text-muted">برندهای خانهٔ آذین؛ برای فیلتر فروشگاه استفاده می‌شوند.</p>
       </div>
       {saved ? <Alert tone="success">برند ذخیره شد.</Alert> : null}
       {deleted ? <Alert tone="success">برند حذف شد.</Alert> : null}
       {error ? <Alert tone="danger">{error}</Alert> : null}
 
       <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
-        <section className="border border-rule bg-card p-5">
+        <section className="panel p-5">
           <h2 className="text-lg">{editing ? "ویرایش برند" : "برند جدید"}</h2>
           <form action={saveBrandAction} className="mt-5 grid gap-4">
             {editing ? <input type="hidden" name="id" value={editing.id} /> : null}
@@ -37,12 +38,12 @@ export default async function AdminBrandsPage({
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="isActive" defaultChecked={editing?.isActive ?? true} className="checkbox" /> فعال</label>
             <div className="flex gap-2">
               <button type="submit" className="btn btn-primary">ذخیره</button>
-              {editing ? <Link href="/admin/brands" className="btn">انصراف</Link> : null}
+              {editing ? <Link href={adminPath("/brands")} className="btn">انصراف</Link> : null}
             </div>
           </form>
         </section>
 
-        <div className="admin-table-wrap border border-rule bg-card">
+        <div className="admin-table-wrap panel">
           <table className="table min-w-[560px]">
             <thead><tr><th>برند</th><th>کشور</th><th>محصولات</th><th>وضعیت</th><th>عملیات</th></tr></thead>
             <tbody>
@@ -54,7 +55,7 @@ export default async function AdminBrandsPage({
                   <td><span className={`badge ${brand.isActive ? "badge-success" : "badge"}`}>{brand.isActive ? "فعال" : "غیرفعال"}</span></td>
                   <td>
                     <div className="flex items-center gap-3">
-                      <Link href={`/admin/brands?edit=${brand.id}`} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
+                      <Link href={adminPath(`/brands?edit=${brand.id}`)} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
                       <ConfirmAction action={deleteBrandAction} fields={{ id: brand.id }} title="حذف برند" description="آیا از حذف این برند مطمئن هستید؟ این عملیات در صورت نداشتن وابستگی انجام می‌شود." trigger="حذف" />
                     </div>
                   </td>

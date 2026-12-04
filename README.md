@@ -1,10 +1,10 @@
-# VELORA
+# AZIN | آذین
 
-**زیبایی، امضای توست.**
+**زیبایی، هر روز تازه.**
 
-VELORA is a production-structured, Persian-first beauty and skincare commerce platform. It includes a fully connected storefront, customer accounts, a simulated payment flow, and a working administrative dashboard backed by PostgreSQL and Prisma.
+AZIN is a production-structured, Persian-first beauty and skincare commerce platform. It includes a bright editorial storefront, customer accounts, a simulated payment flow, a full commerce administration app, and a server-side promotions/inventory engine backed by PostgreSQL and Prisma.
 
-> This repository is a demonstration project. Products, prices, reviews and orders are sample data; the payment flow is simulated and no real card details are collected.
+> This repository is a demonstration project. Products, prices, reviews and orders are sample data; the payment flow is simulated and no real card details are collected. The private administration path is not committed and must be configured by the operator.
 
 Built by **Amin** — Telegram: [@Mozrd](https://t.me/Mozrd).
 
@@ -28,7 +28,7 @@ Built by **Amin** — Telegram: [@Mozrd](https://t.me/Mozrd).
 | --- | --- |
 | ![Mobile home](docs/screenshots/home-mobile.webp) | ![Checkout](docs/screenshots/checkout.webp) |
 
-More screenshots are in [`docs/screenshots`](docs/screenshots).
+More screenshots, including 360px, 768px, 1280px and 1920px captures, are in [`docs/screenshots`](docs/screenshots).
 
 ---
 
@@ -36,47 +36,48 @@ More screenshots are in [`docs/screenshots`](docs/screenshots).
 
 ### Storefront
 
-- Persian RTL layout with a custom design system, self-hosted Vazirmatn, Noto Naskh Arabic and Cormorant Garamond.
-- Editorial homepage with a campaign hero, featured collection, skin-concern index, bestseller rail, brand statement, three-step ritual, journal, newsletter and trust band.
-- Product catalogue with search, category, brand, skin type, hair type, collection, price, availability filters, sorting and pagination.
+- Bright AZIN identity: warm ivory, blush, rose, coral, lavender and pistachio; Vazirmatn Persian type and a Cormorant Latin wordmark.
+- Shopping-first homepage: hero, trust strip, category discovery, weekly edit, seasonal campaign, new arrivals, bestsellers, brand story, journal and trust band.
+- Product catalogue with search, category, brand, skin type, hair type, collection, price and availability filters, sorting and pagination.
 - Product pages with gallery, variants, stock-aware cart, wishlist, ingredients, usage, warnings, specifications, reviews, related products, campaign pricing and marketing labels.
 - Cookie-backed guest cart merged into the customer cart on login.
-- A promotions engine covering coupon codes, automatic product/category campaigns, order-level discounts and free shipping, with date windows, limits, priority, exclusions and stacking rules.
-- Coupon and campaign validation performed on the server; effective prices are shown consistently on cards, product pages, cart, checkout and order records.
-- Checkout with address, shipping options, server-side re-pricing, product-discount snapshots, inventory checks and real order records.
-- Simulated payment screen with a payment-provider abstraction ready for a real gateway.
-- Customer registration, login, profile, addresses, wishlist, review management and order history.
-- Recently viewed products stored locally in the browser.
+- Server-side promotions engine covering coupon codes, automatic product/category campaigns, order-level discounts and free shipping, with scheduling, limits, priority, exclusions and stacking rules.
+- Effective prices and savings shown consistently on cards, product pages, cart, checkout and order records.
+- Checkout with server-side re-pricing, product-discount snapshots, inventory checks and real order records.
+- Simulated payment screen behind a `PaymentProvider` abstraction.
+- Customer registration, login, profile, addresses, wishlist, reviews and order history.
+- Motion system with page entrances, staggered sections, card feedback, drawers, dialogs, toasts, skeletons and a reduced-motion fallback.
 
 ### Administration
 
-- Role-protected dashboard with real database metrics (labelled as demonstration data).
-- Professional product table with search, status/category/label/stock filters, sorting, pagination and bulk actions (activate, draft, archive, category, label, stock, group discount).
-- Product editor with device uploads, image reordering/primary image, variant images, variant pricing/stock, draft/active/archived status, barcode, tags, low-stock thresholds, labels, attributes, ingredients and SEO.
+- Private, configurable admin entry path. Public `/admin` always returns 404.
+- Role-protected dashboard with real database metrics, quick actions, recent orders, low stock and audit activity.
+- Professional product table with search, status/category/label/stock filters, sorting, pagination and bulk actions.
+- Product editor with section navigation, sticky save, device uploads, image reordering/primary image, variant images, status, barcode, tags, low-stock thresholds, labels, attributes, ingredients and SEO.
 - Category, parent-category, brand, collection and product-label CRUD.
-- Dedicated promotions studio with live customer preview, coupon/automatic campaigns, product/category targeting, exclusions, date scheduling, usage limits, priority, stacking and free shipping.
-- Inventory workspace with variant stock, low-stock thresholds, stock adjustments, reasons and movement history.
+- Promotions studio split into numbered collapsible sections with a live customer preview, targeting, exclusions, scheduling, usage limits, priority, stacking and free shipping.
+- Inventory workspace with variant stock, thresholds, adjustments, reasons and movement history.
 - Order search, filters, detail view, timeline, confirmed/processing state machine, inventory-aware transitions and simulated payments.
 - Customer directory and account activation controls.
-- Coupons with percentage/fixed discounts, minimum spend, usage limits, per-user limits and expiry.
 - Banner, article and static page management.
 - Review moderation with automatic rating recalculation.
-- Store settings for branding, contact, shipping, tax and currency.
+- Store settings for identity, contact, shipping, tax, currency and homepage SEO.
 - Audit log for sensitive administrative actions.
 
-### Engineering
+### Engineering and security
 
-- Next.js App Router, React 19, TypeScript strict mode.
-- PostgreSQL 16 + Prisma 6, versioned migrations and deterministic seed data.
-- Server-side session tokens hashed in the database; bcrypt password hashing.
+- Next.js 15 App Router, React 19, TypeScript strict mode.
+- PostgreSQL 16 + Prisma 6, versioned migrations and safe demo seed defaults.
+- Server-side session tokens hashed with HMAC-SHA256; bcrypt password hashing.
+- Production fails closed when `SESSION_SECRET` or `ADMIN_ACCESS_PATH` is missing.
+- PostgreSQL-backed rate limiting shared across instances.
+- Optional TOTP second factor for administrators.
 - Zod validation at every mutation boundary.
-- Owner-scoped account queries and server-side admin authorization.
-- Image uploads validated and re-encoded with Sharp.
-- Rate limiting for login, registration and admin login.
-- Structured, responsive layouts, skip link, focus-visible states and reduced-motion fallbacks.
-- SEO metadata, canonical URLs, sitemap, robots rules and product structured data.
-- Vitest unit tests and Playwright end-to-end tests.
-- Hallmark design audit clean at the static and rendered tiers.
+- Sharp image validation/re-encoding; uploads restricted to admin sessions.
+- Content Security Policy, HSTS, clickjacking protection and strict permissions policy.
+- Owner-scoped account queries and server-side admin authorization on every action.
+- SEO metadata, canonical URLs, sitemap, robots rules, product structured data and an AZIN Open Graph image.
+- Vitest unit tests and Playwright end-to-end tests, including admin privacy.
 
 ---
 
@@ -88,12 +89,12 @@ More screenshots are in [`docs/screenshots`](docs/screenshots).
 | Language | TypeScript 5.9 |
 | UI | Tailwind CSS 3.4 + hand-built components |
 | Data | PostgreSQL 16, Prisma ORM 6 |
-| Auth | Database-backed sessions, httpOnly cookie, bcrypt |
+| Auth | Database-backed sessions, httpOnly cookie, bcrypt, optional TOTP |
 | Validation | Zod |
 | Payments | Simulated provider behind a `PaymentProvider` interface |
 | Tests | Vitest, Playwright |
-| Images | Bundled packaging studies + credited CC botanical photography |
-| Deployment | Docker Compose, or Node 22 + PostgreSQL |
+| Images | Bundled AZIN packaging studies + credited CC botanical photography |
+| Deployment | Docker Compose + Cloudflare Tunnel, or Node 22 + PostgreSQL |
 
 ---
 
@@ -112,10 +113,20 @@ npm install
 cp .env.example .env
 ```
 
-Generate a session secret and put it in `.env`:
+Generate a session secret and a private admin path:
 
 ```bash
-openssl rand -hex 32
+openssl rand -hex 32   # SESSION_SECRET
+openssl rand -hex 4    # suffix for ADMIN_ACCESS_PATH
+```
+
+Set in `.env`:
+
+```env
+SESSION_SECRET="<64 random characters>"
+ADMIN_ACCESS_PATH="/studio-<8 random characters>"
+ADMIN_EMAIL="admin@azin.ir"
+ADMIN_PASSWORD="<a strong demo password>"
 ```
 
 Create the database and run migrations:
@@ -134,18 +145,30 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+### Private admin access
+
+The administration app is **not** at `/admin`. Open:
+
+```text
+http://localhost:3000${ADMIN_ACCESS_PATH}/login
+```
+
+Example: `http://localhost:3000/studio-7f3c9d2a/login`.
+
+The public `/admin` and `/admin/login` routes return 404. The path is server-only and is never linked from the storefront, sitemap, robots output or customer metadata.
+
 ### Demo accounts
 
-The seed reads `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`. The fallback values in `.env.example` are:
+The seed reads `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`. The current local demo values are:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | `admin@velora.ir` | `change-me-before-seeding` |
-| Customer | `sara@example.com` | `Velora@1404` |
-| Customer | `nika@example.com` | `Velora@1404` |
-| Customer | `reza@example.com` | `Velora@1404` |
+| Admin | `admin@azin.ir` | `Azin@1404` |
+| Customer | `sara@example.com` | `Azin@1404` |
+| Customer | `nika@example.com` | `Azin@1404` |
+| Customer | `reza@example.com` | `Azin@1404` |
 
-Change these before any real deployment. The local `.env` used during development contains a generated admin password; it is intentionally ignored by Git.
+Change these before any real deployment. `.env` is ignored by Git.
 
 ---
 
@@ -154,13 +177,17 @@ Change these before any real deployment. The local `.env` used during developmen
 | Variable | Required | Description |
 | --- | --- | --- |
 | `DATABASE_URL` | yes | PostgreSQL connection string |
-| `SESSION_SECRET` | yes | 64-character random string for session/signing configuration |
-| `NEXT_PUBLIC_SITE_URL` | yes | Public site URL, used for canonical URLs, sitemap and Open Graph |
+| `SESSION_SECRET` | yes | 32+ random characters; production fails closed without it |
+| `NEXT_PUBLIC_SITE_URL` | yes | Public origin for canonical URLs, sitemap and Open Graph |
+| `ADMIN_ACCESS_PATH` | yes | Private admin entry path; server-only |
+| `ADMIN_TOTP_SECRET` | recommended | Base32 TOTP secret for the admin second factor |
 | `ADMIN_EMAIL` | seed only | Admin email created by the seed |
 | `ADMIN_PASSWORD` | seed only | Admin password created by the seed |
 | `STORE_CURRENCY` | optional | `IRT` (Toman) by default |
+| `CLOUDFLARE_TUNNEL_TOKEN` | deployment | Tunnel token for `docker-compose.production.yml` |
+| `ALLOW_DESTRUCTIVE_SEED` | staging only | The seed refuses production unless explicitly true |
 
-Never commit `.env`. Use `.env.example` for placeholders.
+Never commit `.env` or `.env.production`. Use the example files for placeholders.
 
 ---
 
@@ -174,7 +201,7 @@ npm run db:seed       # reset demonstration data
 npm run db:studio     # open Prisma Studio
 ```
 
-The seed is intentionally destructive for the demo database: it clears store data and recreates the sample catalogue, users, content and orders.
+The seed is destructive for the demo database. In production it refuses to run unless `ALLOW_DESTRUCTIVE_SEED=true` is explicitly set for a disposable staging database.
 
 ---
 
@@ -185,37 +212,28 @@ npm run typecheck
 npm run lint
 npm run test          # Vitest unit tests
 npm run build
-npm run test:e2e      # Playwright, expects the app on :3000
+npm run test:e2e      # Playwright; expects a running app on :3000 and ADMIN_ACCESS_PATH set
 ```
 
-Playwright reuses an existing server if one is running. Otherwise run `npm run build && npm run start` first, then `npm run test:e2e`.
+The E2E suite verifies the storefront/checkout flow, registration/login, admin product/order/promotion workflows, the private admin path, old `/admin` returning 404, and customer/admin authorization.
 
-In this constrained Linux environment the Playwright Chromium system libraries were supplied from a local extracted sysroot; no application code depends on that workaround. See `docs/DEPLOYMENT.md` for normal CI setup.
+Visual QA:
 
-Last verified run in this environment:
+```bash
+node scripts/visual-qa.mjs
+```
 
-- TypeScript: clean
-- Unit tests: **36 passed**
-- End-to-end tests: **4 passed** (storefront + promotion pricing + checkout, registration/login, admin product/bulk archive/order/promotion management, customer/admin authorization)
-- Production build: successful
-- Hallmark static audit: **0 FAIL / 0 REFLEX / 0 WARN**
-- Hallmark rendered audit (homepage, 1280/1440/1920 + mobile): **0 FAIL / 0 REFLEX / 0 WARN**
+It captures desktop, tablet, mobile and 360px screens, plus admin screens, and reports console errors, broken images and horizontal overflow.
 
 ---
 
-## Simulated payments
+## Docker and production
 
-The checkout creates a real `Order`, `OrderItem` snapshots and a `Payment` row with `simulated = true`. The customer then confirms a simulated payment; stock is decremented transactionally and the order moves to `PAID`.
+```bash
+docker compose -f docker-compose.production.yml --env-file .env.production up -d --build
+```
 
-The payment boundary is [`src/lib/payments.ts`](src/lib/payments.ts). To use a real gateway:
-
-1. Implement `PaymentProvider` with the gateway's create/confirm/refund calls.
-2. Return a hosted payment URL or provider token from `createIntent`.
-3. Redirect to the provider and handle its callback in a route handler.
-4. Verify signatures server-side before marking `Payment.status = PAID`.
-5. Never store raw card data.
-
-No card number, CVV or expiry field exists anywhere in the application.
+The production compose runs PostgreSQL, the Node app and a Cloudflare Tunnel sidecar. No origin ports are published. Uploads use a persistent volume; backups use `scripts/backup-db.sh`. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the full Cloudflare Tunnel, environment, migration, backup and security checklist.
 
 ---
 
@@ -224,44 +242,40 @@ No card number, CVV or expiry field exists anywhere in the application.
 ```text
 src/
   app/
-    (store)/             storefront, auth, cart, checkout, account
-    admin/               admin login + protected dashboard
-    api/                 health and admin upload routes
-  components/            brand, storefront, account, admin, UI primitives
-  lib/                   db, auth, cart, orders, promotions, payments, settings, text, SEO helpers
-  server/actions/        auth, cart, checkout, account, admin mutations
-prisma/
-  schema.prisma
-  migrations/
-  seed.ts
-tests/
-  unit/                  pricing, coupons, status transitions, text, payments
-  e2e/                   Playwright critical flows
-docs/
-  ARCHITECTURE.md
-  DATABASE.md
-  ADMIN_GUIDE.md
-  DEPLOYMENT.md
-  SECURITY.md
-  ROADMAP.md
+    (store)/            storefront, account, cart, checkout
+    admin/              internal admin routes (reached through ADMIN_ACCESS_PATH)
+    api/health          health check
+    api/uploads         admin image upload
+  components/           store, admin, account, brand, UI primitives
+  lib/                  db, auth, admin-path, env, cart, orders, promotions,
+                        rate-limit, totp, payments, settings, text, SEO helpers
+  server/actions/       validated mutations and authorization
+prisma/                 schema, migrations, demo seed
+scripts/                packaging artwork, visual QA, database backup
+tests/                  unit and Playwright E2E
+docs/                   architecture, database, admin, security, deployment
 ```
 
 ---
 
-## Currency
+## Documentation
 
-All money is stored as integer **Toman** and displayed with `Intl.NumberFormat("fa-IR")`. The currency is configurable in Admin → Settings. The structured-data `Offer` converts Toman to Rial (`IRR`) for schema.org compatibility; the interface consistently displays Toman.
-
----
-
-## Design
-
-The visual direction is an editorial cabinet: limewash paper, warm ivory, deep umber ink, a restrained bronze accent and the catalogue's own packaging studies. Headlines use Noto Naskh Arabic; body text uses Vazirmatn; the wordmark uses Cormorant Garamond. Product packaging is fictional and generated for this demonstration; botanical photography is credited in the footer.
-
-Design decisions are documented in the CSS stamp at the top of [`src/app/globals.css`](src/app/globals.css), and the design workflow used Hallmark's themes, gates and rendered audit.
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database](docs/DATABASE.md)
+- [Admin guide](docs/ADMIN_GUIDE.md)
+- [Security](docs/SECURITY.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Screenshots](docs/screenshots)
 
 ---
 
-## License and disclaimer
+## Known limitations
 
-This project is provided for demonstration and portfolio purposes. Product names, claims, reviews, prices and store details are fictional. Do not present the generated packaging or copy as real commercial product information. See [`docs/SECURITY.md`](docs/SECURITY.md) for the security posture and known limitations.
+- Payments are simulated; no real transactions or card data.
+- Email verification and password reset are not implemented.
+- Uploads are stored on a persistent local volume; object storage is the next step for multi-host scale.
+- Admin TOTP is optional and operator-managed; there is no WebAuthn/passkey flow yet.
+- The catalogue, reviews and orders are demonstration data and must not be presented as verified commercial inventory.
+- `npm audit` reports six upstream advisories requiring major Next/Prisma upgrades; see [Security](docs/SECURITY.md).
+- Cloudflare resources could not be inspected during this delivery because the supplied API token was invalid; no Cloudflare DNS or account resources were modified.

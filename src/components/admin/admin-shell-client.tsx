@@ -5,17 +5,16 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 
 const labels: Record<string, string> = {
-  admin: "مدیریت",
-  products: "محصولات",
-  categories: "دسته‌بندی‌ها",
-  brands: "برندها",
-  collections: "کالکسیون‌ها",
-  labels: "برچسب‌ها",
-  inventory: "انبار و موجودی",
   orders: "سفارش‌ها",
   customers: "مشتریان",
   promotions: "کمپین‌ها",
   coupons: "تخفیف‌ها",
+  products: "محصولات",
+  inventory: "انبار و موجودی",
+  categories: "دسته‌بندی‌ها",
+  brands: "برندها",
+  collections: "کالکسیون‌ها",
+  labels: "برچسب‌ها",
   reviews: "دیدگاه‌ها",
   content: "محتوا",
   settings: "تنظیمات",
@@ -23,14 +22,16 @@ const labels: Record<string, string> = {
   new: "جدید",
 };
 
-export function AdminBreadcrumb() {
+export function AdminBreadcrumb({ basePath }: { basePath: string }) {
   const pathname = usePathname();
-  const segments = pathname.split("/").filter(Boolean);
+  const relative = pathname.startsWith(basePath) ? pathname.slice(basePath.length) : pathname;
+  const segments = relative.split("/").filter(Boolean);
   return (
     <nav aria-label="مسیر مدیریت" className="hidden items-center gap-1 text-[11px] text-muted lg:flex">
+      <span className="text-ink">مدیریت</span>
       {segments.map((segment, index) => (
         <span key={`${segment}-${index}`} className="flex items-center gap-1">
-          {index > 0 ? <span aria-hidden>/</span> : null}
+          <span aria-hidden>/</span>
           <span className={index === segments.length - 1 ? "text-ink" : undefined}>{labels[segment] ?? segment}</span>
         </span>
       ))}
@@ -38,23 +39,23 @@ export function AdminBreadcrumb() {
   );
 }
 
-export function AdminQuickSearch() {
+export function AdminQuickSearch({ basePath }: { basePath: string }) {
   const [query, setQuery] = useState("");
   const router = useRouter();
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (query.trim()) router.push(`/admin/products?q=${encodeURIComponent(query.trim())}`);
+        if (query.trim()) router.push(`${basePath}/products?q=${encodeURIComponent(query.trim())}`);
       }}
-      className="hidden w-56 items-center gap-2 border border-rule bg-paper-2 px-2 lg:flex"
+      className="hidden w-56 items-center gap-2 rounded-full panel px-3 lg:flex"
     >
       <Search className="h-3.5 w-3.5 text-muted" aria-hidden />
       <input
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder="جست‌وجوی سریع محصول"
-        className="h-8 w-full border-0 bg-transparent text-xs outline-none placeholder:text-muted"
+        className="h-9 w-full border-0 bg-transparent text-xs outline-none placeholder:text-muted"
         aria-label="جست‌وجوی سریع محصول"
       />
     </form>

@@ -4,6 +4,7 @@ import { Alert } from "@/components/ui/primitives";
 import { ConfirmAction } from "@/components/admin/confirm-action";
 import { COLLECTION_KIND_LABELS } from "@/lib/constants";
 import { deleteCollectionAction, saveCollectionAction } from "@/server/actions/admin";
+import { adminPath } from "@/lib/admin-path";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export default async function AdminCollectionsPage({
       {error ? <Alert tone="danger">{error}</Alert> : null}
 
       <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
-        <section className="border border-rule bg-card p-5">
+        <section className="panel p-5">
           <h2 className="text-lg">{editing ? "ویرایش کالکسیون" : "کالکسیون جدید"}</h2>
           <form action={saveCollectionAction} className="mt-5 grid gap-4">
             {editing ? <input type="hidden" name="id" value={editing.id} /> : null}
@@ -45,12 +46,12 @@ export default async function AdminCollectionsPage({
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="isActive" defaultChecked={editing?.isActive ?? true} className="checkbox" /> فعال</label>
             <div className="flex gap-2">
               <button type="submit" className="btn btn-primary">ذخیره</button>
-              {editing ? <Link href="/admin/collections" className="btn">انصراف</Link> : null}
+              {editing ? <Link href={adminPath("/collections")} className="btn">انصراف</Link> : null}
             </div>
           </form>
         </section>
 
-        <div className="admin-table-wrap border border-rule bg-card">
+        <div className="admin-table-wrap panel">
           <table className="table min-w-[620px]">
             <thead><tr><th>عنوان</th><th>نوع</th><th>محصولات</th><th>وضعیت</th><th>عملیات</th></tr></thead>
             <tbody>
@@ -62,7 +63,7 @@ export default async function AdminCollectionsPage({
                   <td><span className={`badge ${collection.isActive ? "badge-success" : "badge"}`}>{collection.isActive ? "فعال" : "غیرفعال"}</span></td>
                   <td>
                     <div className="flex items-center gap-3">
-                      <Link href={`/admin/collections?edit=${collection.id}`} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
+                      <Link href={adminPath(`/collections?edit=${collection.id}`)} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
                       <ConfirmAction action={deleteCollectionAction} fields={{ id: collection.id }} title="حذف کالکسیون" description="آیا از حذف این کالکسیون مطمئن هستید؟ این عملیات در صورت نداشتن وابستگی انجام می‌شود." trigger="حذف" />
                     </div>
                   </td>

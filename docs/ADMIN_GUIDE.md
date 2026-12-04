@@ -2,23 +2,27 @@
 
 ## Access
 
-- URL: `/admin/login`
+- The admin app is **not** at `/admin`. The public `/admin` and `/admin/login` routes return 404.
+- The only entry is `ADMIN_ACCESS_PATH` from the server environment, for example `/studio-7f3c9d2a`.
+- Sign in at `https://YOUR_HOST${ADMIN_ACCESS_PATH}/login`.
 - Access is granted only to users with `role = ADMIN`.
-- A customer who signs in and visits `/admin` is redirected back to the storefront.
+- The storefront header, footer and account menu contain no admin link.
+- A customer who discovers the private path is redirected to the storefront.
 - Every admin server action re-checks the role server-side.
+- If `ADMIN_TOTP_SECRET` is configured, the login form also requires a current 6-digit authenticator code.
 
-Demo credentials are in the README and are created from `ADMIN_EMAIL` / `ADMIN_PASSWORD` at seed time. Change them before deploying.
+Demo credentials are created from `ADMIN_EMAIL` / `ADMIN_PASSWORD` at seed time. Change them before deploying. The private path is never committed.
 
 ## Dashboard
 
-The overview reads directly from PostgreSQL:
+The overview reads directly from PostgreSQL and opens with a short greeting plus quick actions:
 
 - order count and pending-payment count
 - simulated revenue from paid/processing/shipped/delivered orders
 - customer and active product counts
-- low-stock variants
+- active campaigns and low/out-of-stock variants
 - last seven days of simulated sales
-- recent orders
+- recent orders, recent audit activity and products needing attention
 
 All financial metrics are labelled as demonstration/simulated data.
 
@@ -28,17 +32,16 @@ The product list supports search, status/stock/category/label filters, sorting, 
 
 Create or edit from **Products → New product**.
 
-Sections:
+The editor has a step-style section navigator, collapsible space, and a sticky save bar:
 
-1. **Main information** — name, slug, subtitle, description, category, brand, purposes, featured/active.
-2. **Variants and prices** — name, SKU, price, compare-at price, stock, active. At least one variant is required. SKUs must be unique.
-3. **Images** — upload via the secure admin upload endpoint (JPEG/PNG/WebP/AVIF, max 4 MB, re-encoded to WebP) or add a path/URL.
+1. **Main information** — name, slug, subtitle, description, category, brand, purposes, status, barcode, tags, low-stock threshold, featured.
+2. **Variants and prices** — name, SKU, price, compare-at price, stock, variant image, active. At least one variant is required. SKUs must be unique.
+3. **Images** — multi-file upload via `/api/uploads` (JPEG/PNG/WebP/AVIF, max 4 MB, re-encoded to WebP), reorder, primary image, alt/URL editing, replacement and deletion.
 4. **Ingredients** — display rows plus the full INCI string.
 5. **Specifications** — label/value rows.
 6. **Usage and warnings** — customer-facing instructions and precautions.
 7. **Suitability** — skin/hair types and collections.
 8. **Labels and SEO** — marketing labels, meta title and description.
-9. **Image manager** — multi-file upload, image order (the first image is primary), preview, URL/alt editing, replacement, deletion and variant image selection.
 
 Status is draft/active/archived. Archiving keeps the product and its order history; archived products disappear from storefront queries. Low-stock thresholds are set per product.
 
@@ -61,7 +64,7 @@ Search by name, email or phone. Customer detail shows orders, addresses, review/
 
 ## Promotions and campaigns
 
-`Promotions & campaigns` replaces the old coupon-only screen. It supports coupon-code and automatic campaigns; percentage/fixed values; product/category/order/shipping scopes; included and excluded products/categories; scheduling; priority; stacking; minimum spend; maximum discount; total and per-customer limits; and a customer-facing preview. The engine re-evaluates everything server-side at cart and checkout.
+`Promotions & campaigns` replaces the old coupon-only screen. The form is split into numbered, collapsible sections: identity, value/scope, coupon code, schedule, and targets/exclusions. It supports coupon-code and automatic campaigns; percentage/fixed values; product/category/order/shipping scopes; included and excluded products/categories; scheduling; priority; stacking; minimum spend; maximum discount; total and per-customer limits; and a sticky live customer preview. The engine re-evaluates everything server-side at cart and checkout.
 
 ## Inventory
 

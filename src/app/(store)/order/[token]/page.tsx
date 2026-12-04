@@ -66,10 +66,10 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
                 <span>
                   <span className="block">{item.productName}</span>
                   <span className="mt-0.5 block text-xs text-muted">{item.variantName}، {item.quantity} عدد</span>
-                  {item.promotionName ? <span className="mt-0.5 block text-[10px] text-accent">{item.promotionName}</span> : null}
+                  {item.promotionName ? <span className="mt-0.5 block text-[11px] text-accent">{item.promotionName}</span> : null}
                 </span>
                 <span className="num text-xs text-muted">
-                  {item.originalUnitPrice && item.originalUnitPrice > item.unitPrice ? <span className="block text-[10px] line-through">{formatToman(item.originalUnitPrice)}</span> : null}
+                  {item.originalUnitPrice && item.originalUnitPrice > item.unitPrice ? <span className="block text-[11px] line-through">{formatToman(item.originalUnitPrice)}</span> : null}
                   {formatToman(item.unitPrice)}
                 </span>
                 <span className="num text-xs">{formatToman(item.lineTotal)}</span>

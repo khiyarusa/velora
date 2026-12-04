@@ -167,10 +167,10 @@ export function CheckoutForm({
               <span>
                 <span className="block">{line.name}</span>
                 <span className="mt-0.5 block text-xs text-muted">{line.variantName}، {line.quantity} عدد</span>
-                {line.promotionTitle ? <span className="mt-0.5 block text-[10px] text-accent">{line.promotionTitle}</span> : null}
+                {line.promotionTitle ? <span className="mt-0.5 block text-[11px] text-accent">{line.promotionTitle}</span> : null}
               </span>
               <span className="num shrink-0 text-end text-xs">
-                {line.originalLineTotal && line.originalLineTotal > line.lineTotal ? <span className="block text-[10px] text-muted line-through">{formatToman(line.originalLineTotal)}</span> : null}
+                {line.originalLineTotal && line.originalLineTotal > line.lineTotal ? <span className="block text-[11px] text-muted line-through">{formatToman(line.originalLineTotal)}</span> : null}
                 {formatToman(line.lineTotal)}
               </span>
             </li>

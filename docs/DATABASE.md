@@ -18,7 +18,7 @@
 | Commerce | `Cart`, `CartItem`, `Order`, `OrderItem`, `Payment`, `OrderEvent`, `Coupon` (promotions), `CouponRedemption`, promotion target/exclusion tables |
 | Engagement | `Review`, `Wishlist` |
 | Content | `Article`, `Banner`, `Page`, `StoreSetting`, `NewsletterSubscriber` |
-| Operations | `InventoryMovement`, `AuditLog` |
+| Operations | `InventoryMovement`, `AuditLog`, `RateLimitBucket` |
 
 ## Important columns
 
@@ -44,7 +44,7 @@
 
 ### Order
 
-- `number` human-readable (`VL-1405-1001`), unique.
+- `number` human-readable (`AZ-1405-1001`), unique.
 - `publicToken` unguessable token used for the guest confirmation URL. Account pages still require ownership by `userId`.
 - `shippingMethod` snapshot (`standard` / `express`).
 - Totals: `subtotal`, `productDiscount`, `discount`, `shipping`, `tax`, `total`.
@@ -66,6 +66,10 @@ Stores product/variant references when available **and** immutable snapshots (`p
 
 Every paid order decrement, admin adjustment and cancellation/refund writes a movement with `delta`, `stockAfter`, `reason`, optional `orderId`, optional `actorId` and optional note.
 
+### RateLimitBucket
+
+Durable login/registration throttling keyed by a hashed client/action key. Stores `count`, `resetAt` and `updatedAt`. The write uses an atomic `INSERT ... ON CONFLICT DO UPDATE`, so concurrent requests across app instances cannot overrun the limit. Expired rows are pruned opportunistically.
+
 ## Indexes and constraints
 
 Key indexes include:
@@ -76,7 +80,7 @@ Key indexes include:
 - `Review(productId, isApproved)`, unique `(productId, userId)`.
 - `Wishlist(userId, productId)` unique.
 - `Session(tokenHash)` unique, `Session(expiresAt)`.
-- `AuditLog(createdAt)`.
+- `AuditLog(createdAt)`, `RateLimitBucket(resetAt)`.
 
 ## Seed data
 

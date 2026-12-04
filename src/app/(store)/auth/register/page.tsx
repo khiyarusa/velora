@@ -34,7 +34,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
 
         <div className="mx-auto w-full max-w-md">
           <Link href="/" className="inline-block"><Wordmark size="md" /></Link>
-          <h1 className="mt-8 text-3xl">ساخت حساب ولورا</h1>
+          <h1 className="mt-8 text-3xl">ساخت حساب آذین</h1>
           <p className="mt-2 text-sm text-ink-2">برای پیگیری سفارش، ذخیرهٔ نشانی و نوشتن دیدگاه.</p>
           <div className="mt-8">
             <RegisterForm next={next ? safeNextPath(next, "/account") : undefined} />
