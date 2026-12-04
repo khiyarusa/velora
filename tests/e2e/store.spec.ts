@@ -1,0 +1,150 @@
+import "dotenv/config";
+import { test, expect } from "@playwright/test";
+import { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
+const CHECKOUT_EMAIL = "qa-checkout@example.com";
+const RUN = Date.now().toString().slice(-7);
+
+test.describe.configure({ mode: "serial" });
+
+test.afterAll(async () => {
+  await prisma.product.deleteMany({ where: { slug: { startsWith: "qa-product-" } } });
+  await prisma.$disconnect();
+});
+
+test("storefront, cart, coupon and simulated checkout work end to end", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: /زیبایی، امضای توست/ })).toBeVisible();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  const viewport = page.viewportSize()!;
+  expect(width).toBeLessThanOrEqual(viewport.width + 1);
+
+  await page.goto("/shop");
+  await expect(page.getByRole("heading", { level: 1, name: "همهٔ محصولات" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "فیلترها" }).first()).toBeVisible();
+
+  await page.locator('aside form').first().getByRole("checkbox", { name: "VELORA LAB" }).check();
+  await page.locator('aside form').first().getByRole("button", { name: "اعمال فیلترها" }).click();
+  await page.waitForURL(/brand=velora-lab/);
+  await expect(page.locator("article").first()).toBeVisible();
+
+  await page.goto("/product/serum-vitamin-c");
+  await expect(page.getByRole("heading", { level: 1, name: /سرم روشن‌کننده/ })).toBeVisible();
+  await page.getByRole("button", { name: "افزودن به سبد" }).click();
+  await expect(page.getByRole("link", { name: "دیدن سبد خرید" })).toBeVisible();
+
+  await page.goto("/cart");
+  await expect(page.getByRole("heading", { level: 1, name: "سبد خرید" })).toBeVisible();
+  await expect(page.getByText("سرم روشن‌کننده ویتامین C").first()).toBeVisible();
+
+  await page.getByLabel("کد تخفیف").fill("VELORA10");
+  await page.getByRole("button", { name: "اعمال" }).click();
+  await expect(page.getByText(/کد VELORA10 اعمال شد/)).toBeVisible();
+
+  await page.getByRole("link", { name: /ادامهٔ فرآیند خرید/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "تسویه حساب" })).toBeVisible();
+
+  await page.getByLabel("ایمیل", { exact: true }).fill(CHECKOUT_EMAIL);
+  await page.getByLabel("نام و نام خانوادگی گیرنده").fill("مشتری آزمون");
+  await page.getByLabel("شمارهٔ موبایل", { exact: true }).fill("09121234567");
+  await page.getByLabel("شهر").fill("تهران");
+  await page.getByLabel("کد پستی").fill("1968763411");
+  await page.getByLabel("نشانی", { exact: true }).fill("خیابان آزمون، کوچهٔ تست، پلاک ۱");
+  await page.locator("form input[type=checkbox]").last().check();
+  await page.getByRole("button", { name: "ثبت سفارش و پرداخت" }).click();
+
+  await page.waitForURL(/\/checkout\/pay\//);
+  await expect(page.getByRole("heading", { name: "پرداخت آزمایشی سفارش" })).toBeVisible();
+  await page.getByRole("button", { name: "تأیید پرداخت آزمایشی" }).click();
+  await page.waitForURL(/\/order\//);
+  await expect(page.getByRole("heading", { name: "سفارش شما ثبت شد" })).toBeVisible();
+  await expect(page.getByText("پرداخت شبیه‌سازی‌شده با موفقیت ثبت شد.").first()).toBeVisible();
+
+  const order = await prisma.order.findFirst({ where: { email: CHECKOUT_EMAIL }, orderBy: { createdAt: "desc" } });
+  expect(order?.status).toBe("PAID");
+  expect(order?.total).toBeGreaterThan(0);
+});
+
+test("customer can register, log out and log back in", async ({ page }) => {
+  const email = `qa-${RUN}@example.com`;
+  const password = "Velora@1404";
+
+  await page.goto("/auth/register");
+  await page.getByLabel("نام و نام خانوادگی").fill("کاربر آزمون");
+  await page.getByLabel("ایمیل", { exact: true }).fill(email);
+  await page.getByLabel("رمز عبور").fill(password);
+  await page.locator("form input[type=checkbox]").check();
+  await page.getByRole("button", { name: "ساخت حساب" }).click();
+  await page.waitForURL("**/account");
+  await expect(page.getByRole("heading", { name: "کاربر آزمون" })).toBeVisible();
+
+  await page.locator('details summary[aria-label="حساب کاربری"]').click();
+  await page.getByRole("button", { name: "خروج" }).click();
+  await page.waitForURL("**/");
+
+  await page.goto("/auth/login");
+  await page.getByLabel("ایمیل", { exact: true }).fill(email);
+  await page.getByLabel("رمز عبور").fill(password);
+  await page.getByRole("button", { name: "ورود به حساب" }).click();
+  await page.waitForURL("**/account");
+  await expect(page.getByRole("heading", { name: "کاربر آزمون" })).toBeVisible();
+
+  await prisma.user.deleteMany({ where: { email } });
+});
+
+test("admin access is protected and admin can create and archive a product", async ({ page }) => {
+  await page.goto("/admin");
+  await page.waitForURL("**/admin/login");
+  await expect(page.getByRole("heading", { name: "پنل مدیریت" })).toBeVisible();
+
+  await page.fill("#admin-email", "admin@velora.ir");
+  await page.fill("#admin-password", "Velora@1404");
+  await page.getByRole("button", { name: "ورود به پنل مدیریت" }).click();
+  await page.waitForURL("**/admin");
+  await expect(page.getByRole("heading", { name: "نمای کلی فروشگاه" })).toBeVisible();
+
+  await page.goto("/admin/products/new");
+  const name = `محصول آزمون ${RUN}`;
+  await page.getByLabel("نام محصول").fill(name);
+  await page.getByLabel("نامک URL (لاتین)").fill(`qa-product-${RUN}`);
+  await page.getByLabel("زیرعنوان").fill("محصول ساخته‌شده در آزمون خودکار");
+  await page.getByLabel("توضیح محصول").fill("این محصول فقط برای آزمون خودکار ساخته شده و سپس آرشیو می‌شود.");
+  await page.getByLabel("نام تنوع").fill("۵۰ میلی‌لیتر");
+  await page.getByLabel("قیمت تنوع").fill("100000");
+  await page.getByLabel("موجودی تنوع").fill("5");
+  await page.getByRole("button", { name: "ذخیرهٔ محصول" }).first().click();
+
+  await page.waitForURL(/\/admin\/products\?save=created/);
+  await expect(page.getByText("محصول ساخته شد.")).toBeVisible();
+  await expect(page.getByRole("link", { name })).toBeVisible();
+
+  const created = await prisma.product.findFirst({ where: { slug: `qa-product-${RUN}` } });
+  expect(created?.isActive).toBe(true);
+
+  await page.goto("/admin/products?q=" + encodeURIComponent(name));
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "آرشیو" }).click();
+  await expect.poll(async () => (await prisma.product.findFirst({ where: { slug: `qa-product-${RUN}` } }))?.isActive).toBe(false);
+
+  // Move the order created in the first test into processing.
+  const order = await prisma.order.findFirst({ where: { email: CHECKOUT_EMAIL }, orderBy: { createdAt: "desc" } });
+  expect(order).not.toBeNull();
+  await page.goto(`/admin/orders/${order!.id}`);
+  await expect(page.getByRole("heading", { name: order!.number })).toBeVisible();
+  await page.locator("#next-status").selectOption("PROCESSING");
+  await page.getByRole("button", { name: "ثبت وضعیت" }).click();
+  await expect(page.getByText("وضعیت سفارش به‌روزرسانی شد.")).toBeVisible();
+  await expect.poll(async () => (await prisma.order.findUnique({ where: { id: order!.id } }))?.status).toBe("PROCESSING");
+});
+
+test("a signed-in customer cannot enter the admin panel", async ({ page }) => {
+  await page.goto("/auth/login");
+  await page.getByLabel("ایمیل", { exact: true }).fill("sara@example.com");
+  await page.getByLabel("رمز عبور").fill("Velora@1404");
+  await page.getByRole("button", { name: "ورود به حساب" }).click();
+  await page.waitForURL("**/account");
+  await page.goto("/admin");
+  await page.waitForURL((url) => url.pathname === "/");
+  await expect(page.getByRole("heading", { level: 1, name: /زیبایی، امضای توست/ })).toBeVisible();
+});
