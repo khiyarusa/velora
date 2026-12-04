@@ -5,6 +5,8 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 const CHECKOUT_EMAIL = "qa-checkout@example.com";
 const RUN = Date.now().toString().slice(-7);
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@velora.ir";
+const DEMO_PASSWORD = process.env.ADMIN_PASSWORD || "Velora@1404";
 
 test.describe.configure({ mode: "serial" });
 
@@ -98,8 +100,8 @@ test("admin access is protected and admin can create and archive a product", asy
   await page.waitForURL("**/admin/login");
   await expect(page.getByRole("heading", { name: "پنل مدیریت" })).toBeVisible();
 
-  await page.fill("#admin-email", "admin@velora.ir");
-  await page.fill("#admin-password", "Velora@1404");
+  await page.fill("#admin-email", ADMIN_EMAIL);
+  await page.fill("#admin-password", DEMO_PASSWORD);
   await page.getByRole("button", { name: "ورود به پنل مدیریت" }).click();
   await page.waitForURL("**/admin");
   await expect(page.getByRole("heading", { name: "نمای کلی فروشگاه" })).toBeVisible();
@@ -141,7 +143,7 @@ test("admin access is protected and admin can create and archive a product", asy
 test("a signed-in customer cannot enter the admin panel", async ({ page }) => {
   await page.goto("/auth/login");
   await page.getByLabel("ایمیل", { exact: true }).fill("sara@example.com");
-  await page.getByLabel("رمز عبور").fill("Velora@1404");
+  await page.getByLabel("رمز عبور").fill(DEMO_PASSWORD);
   await page.getByRole("button", { name: "ورود به حساب" }).click();
   await page.waitForURL("**/account");
   await page.goto("/admin");
