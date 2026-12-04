@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import Image from "next/image";
 import { Plus, Trash2, Upload } from "lucide-react";
 import { saveProductAction, type AdminState } from "@/server/actions/admin";
 import { FormStatus } from "@/components/ui/primitives";
@@ -214,7 +213,7 @@ export function ProductForm({
               {images.map((image, index) => (
                 <div key={`${image.url}-${index}`} className="border border-rule p-2">
                   <div className="relative aspect-[4/5] bg-paper-2">
-                    <Image src={image.url} alt={image.alt} width={400} height={500} className="h-full w-full object-cover" />
+                    <img src={image.url} alt={image.alt} className="h-full w-full object-cover" />
                   </div>
                   <input value={image.alt} onChange={(event) => setImages((list) => list.map((row, i) => i === index ? { ...row, alt: event.target.value } : row))} className="input mt-2 h-9 min-h-9 text-xs" placeholder="متن جایگزین" />
                   <div className="mt-2 flex items-center justify-between gap-2">

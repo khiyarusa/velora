@@ -85,6 +85,14 @@ export async function placeOrderAction(_prev: CheckoutState, formData: FormData)
   const code = jar.get(COUPON_COOKIE)?.value ?? null;
   const coupon = code ? await db.coupon.findUnique({ where: { code } }) : null;
   const couponCheck = validateCoupon(coupon, subtotal);
+  if (coupon && couponCheck.valid && user && coupon.perUserLimit) {
+    const usedByCustomer = await db.couponRedemption.count({
+      where: { couponId: coupon.id, userId: user.id },
+    });
+    if (usedByCustomer >= coupon.perUserLimit) {
+      return { error: "شما قبلاً از این کد تخفیف در سقف مجاز استفاده کرده‌اید." };
+    }
+  }
 
   const methods = await getShippingMethods();
   const config = {
@@ -163,18 +171,13 @@ export async function payOrderAction(_prev: CheckoutState, formData: FormData): 
     await db.$transaction(async (tx) => {
       for (const item of order.items) {
         if (!item.variantId) continue;
-        const variant = await tx.productVariant.findUnique({ where: { id: item.variantId } });
-        if (!variant || variant.stock < item.quantity) {
-          throw new Error(`موجودی «${item.productName}» تأمین نیست.`);
-        }
-      }
-
-      for (const item of order.items) {
-        if (!item.variantId) continue;
-        await tx.productVariant.update({
-          where: { id: item.variantId },
+        const updated = await tx.productVariant.updateMany({
+          where: { id: item.variantId, stock: { gte: item.quantity } },
           data: { stock: { decrement: item.quantity } },
         });
+        if (updated.count === 0) {
+          throw new Error(`موجودی «${item.productName}» تأمین نیست.`);
+        }
         await tx.inventoryMovement.create({
           data: {
             variantId: item.variantId,

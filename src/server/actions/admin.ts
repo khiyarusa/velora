@@ -25,7 +25,7 @@ const variantSchema = z.object({
 });
 
 const imageSchema = z.object({
-  url: z.string().trim().min(1, "نشانی تصویر لازم است.").max(500),
+  url: z.string().trim().min(1, "نشانی تصویر لازم است.").max(500).regex(/^\/(images|uploads)\//, "تصویر باید از مسیر داخلی /images یا /uploads باشد."),
   alt: z.string().trim().min(1, "متن جایگزین تصویر لازم است.").max(160),
 });
 
@@ -366,12 +366,11 @@ export async function updateOrderStatusAction(_prev: AdminState, formData: FormD
       if (next === "PAID" && !wasPaid) {
         for (const item of order.items) {
           if (!item.variantId) continue;
-          const variant = await tx.productVariant.findUnique({ where: { id: item.variantId } });
-          if (!variant || variant.stock < item.quantity) throw new Error(`موجودی «${item.productName}» کافی نیست.`);
-        }
-        for (const item of order.items) {
-          if (!item.variantId) continue;
-          await tx.productVariant.update({ where: { id: item.variantId }, data: { stock: { decrement: item.quantity } } });
+          const updated = await tx.productVariant.updateMany({
+            where: { id: item.variantId, stock: { gte: item.quantity } },
+            data: { stock: { decrement: item.quantity } },
+          });
+          if (updated.count === 0) throw new Error(`موجودی «${item.productName}» کافی نیست.`);
           await tx.inventoryMovement.create({ data: { variantId: item.variantId, delta: -item.quantity, reason: "admin.paid", orderId: order.id, actorId: admin.id } });
         }
         await tx.payment.updateMany({ where: { orderId: order.id }, data: { status: "PAID", paidAt: new Date() } });
