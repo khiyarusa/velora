@@ -6,7 +6,8 @@ import { db } from "@/lib/db";
 import { getCartView, getOrCreateCart } from "@/lib/cart";
 import { COUPON_COOKIE } from "@/lib/constants";
 import { couponCodeSchema, firstError } from "@/lib/validation";
-import { validateCoupon } from "@/lib/orders";
+import { evaluateCoupon, getCouponByCode, getPromotionUsageCount } from "@/lib/promotions";
+import { getSessionUser } from "@/lib/auth";
 
 export type CartActionState = { ok: boolean; error?: string; message?: string; count?: number } | null;
 
@@ -89,15 +90,29 @@ export async function applyCouponAction(_prev: CartActionState, formData: FormDa
   const parsed = couponCodeSchema.safeParse(formData.get("code"));
   if (!parsed.success) return { ok: false, error: firstError(parsed.error) };
 
-  const coupon = await db.coupon.findUnique({ where: { code: parsed.data } });
+  const coupon = await getCouponByCode(parsed.data);
   if (!coupon) return { ok: false, error: "این کد تخفیف وجود ندارد." };
 
-  const view = await getCartView();
-  const result = validateCoupon(coupon, view.subtotal);
+  const [view, user] = await Promise.all([getCartView(), getSessionUser()]);
+  const lines = view.items.filter((item) => item.available).map((item) => ({
+    productId: item.productId,
+    categoryId: item.categoryId,
+    unitPrice: item.unitPrice,
+    originalUnitPrice: item.originalUnitPrice,
+    quantity: item.quantity,
+    lineTotal: item.lineTotal,
+    promotionId: item.promotionTitle ? "auto" : null,
+    promotionTitle: item.promotionTitle,
+  }));
+  const result = evaluateCoupon(coupon, lines, view.subtotal, view.shipping);
   if (!result.valid) return { ok: false, error: result.message ?? "این کد قابل استفاده نیست." };
+  if (user && coupon.perUserLimit) {
+    const used = await getPromotionUsageCount(coupon.id, user.id);
+    if (used >= coupon.perUserLimit) return { ok: false, error: "شما قبلاً از این کد در سقف مجاز استفاده کرده‌اید." };
+  }
 
   const jar = await cookies();
-  jar.set(COUPON_COOKIE, coupon.code, {
+  jar.set(COUPON_COOKIE, coupon.code!, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

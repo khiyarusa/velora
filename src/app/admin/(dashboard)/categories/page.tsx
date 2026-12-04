@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Alert } from "@/components/ui/primitives";
+import { ConfirmAction } from "@/components/admin/confirm-action";
 import { deleteCategoryAction, saveCategoryAction } from "@/server/actions/admin";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ export default async function AdminCategoriesPage({
   searchParams: Promise<{ edit?: string; error?: string; saved?: string; deleted?: string }>;
 }) {
   const { edit, error, saved, deleted } = await searchParams;
-  const categories = await db.category.findMany({ orderBy: { sortOrder: "asc" }, include: { _count: { select: { products: true } } } });
+  const categories = await db.category.findMany({ orderBy: [{ parentId: "asc" }, { sortOrder: "asc" }], include: { _count: { select: { products: true } }, parent: { select: { name: true } } } });
   const editing = edit ? categories.find((category) => category.id === edit) : undefined;
 
   return (
@@ -34,6 +35,13 @@ export default async function AdminCategoriesPage({
             <div className="field"><label htmlFor="cat-slug">نامک URL</label><input id="cat-slug" name="slug" defaultValue={editing?.slug ?? ""} className="input" dir="ltr" /></div>
             <div className="field"><label htmlFor="cat-desc">توضیح</label><textarea id="cat-desc" name="description" rows={3} defaultValue={editing?.description ?? ""} className="textarea" /></div>
             <div className="field"><label htmlFor="cat-image">تصویر (URL)</label><input id="cat-image" name="imageUrl" defaultValue={editing?.imageUrl ?? ""} className="input" dir="ltr" /></div>
+            <div className="field">
+              <label htmlFor="cat-parent">دستهٔ والد</label>
+              <select id="cat-parent" name="parentId" defaultValue={editing?.parentId ?? ""} className="select">
+                <option value="">دسته‌بندی اصلی</option>
+                {categories.filter((category) => category.id !== editing?.id).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+              </select>
+            </div>
             <div className="field"><label htmlFor="cat-sort">ترتیب نمایش</label><input id="cat-sort" name="sortOrder" type="number" defaultValue={editing?.sortOrder ?? 0} className="input" dir="ltr" /></div>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="isActive" defaultChecked={editing?.isActive ?? true} className="checkbox" /> فعال</label>
             <div className="flex gap-2">
@@ -49,17 +57,14 @@ export default async function AdminCategoriesPage({
             <tbody>
               {categories.map((category) => (
                 <tr key={category.id}>
-                  <td className="text-sm">{category.name}<span className="mt-0.5 block text-[11px] text-muted">{category.description}</span></td>
+                  <td className="text-sm">{category.name}<span className="mt-0.5 block text-[11px] text-muted">{category.parent ? `زیر ${category.parent.name}` : category.description}</span></td>
                   <td className="text-xs" dir="ltr">{category.slug}</td>
                   <td className="num text-xs">{category._count.products}</td>
                   <td><span className={`badge ${category.isActive ? "badge-success" : "badge"}`}>{category.isActive ? "فعال" : "غیرفعال"}</span></td>
                   <td>
                     <div className="flex items-center gap-3">
                       <Link href={`/admin/categories?edit=${category.id}`} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
-                      <form action={deleteCategoryAction}>
-                        <input type="hidden" name="id" value={category.id} />
-                        <button type="submit" disabled={category._count.products > 0} className="text-xs text-muted underline underline-offset-4 hover:text-danger disabled:opacity-40">حذف</button>
-                      </form>
+                      <ConfirmAction action={deleteCategoryAction} fields={{ id: category.id }} title="حذف دسته‌بندی" description="آیا از حذف این دسته‌بندی مطمئن هستید؟ این عملیات در صورت نداشتن وابستگی انجام می‌شود." trigger="حذف" />
                     </div>
                   </td>
                 </tr>

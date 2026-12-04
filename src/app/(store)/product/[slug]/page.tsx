@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { getProductBySlug, getRelatedProducts } from "@/lib/products";
+import { getStorePromotions, priceVariant } from "@/lib/promotions";
 import { formatDate } from "@/lib/text";
 import { SKIN_TYPE_LABELS } from "@/lib/constants";
 import { absoluteUrl } from "@/lib/utils";
@@ -41,11 +42,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [user, settings, related] = await Promise.all([
+  const [user, settings, related, promotions] = await Promise.all([
     getSessionUser(),
     getSettings(),
     getRelatedProducts(product.id, product.categoryId, 4),
+    getStorePromotions(),
   ]);
+  const pricedVariants = product.variants.map((variant) => ({
+    ...variant,
+    pricing: priceVariant({ ...product, categoryParentId: product.category.parentId }, variant, promotions),
+  }));
 
   const wishlist = user
     ? await db.wishlist.findUnique({ where: { userId_productId: { userId: user.id, productId: product.id } } })
@@ -54,8 +60,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     ? await db.review.findUnique({ where: { productId_userId: { productId: product.id, userId: user.id } } })
     : null;
 
-  const price = product.variants.length ? Math.min(...product.variants.map((variant) => variant.price)) : product.basePrice;
-  const inStock = product.variants.some((variant) => variant.stock > 0);
+  const price = pricedVariants.length ? Math.min(...pricedVariants.map((variant) => variant.pricing.price)) : product.basePrice;
+  const inStock = pricedVariants.some((variant) => variant.stock > 0);
+  const activeLabels = product.labelAssignments.map((assignment) => assignment.label).filter((label) => label.isActive);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -82,6 +89,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <div className="container py-6">
         <Breadcrumbs
           items={[
+            ...(product.category.parent ? [{ label: product.category.parent.name, href: `/category/${product.category.parent.slug}` }] : []),
             { label: product.category.name, href: `/category/${product.category.slug}` },
             { label: product.name },
           ]}
@@ -107,6 +115,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             ) : (
               <span className="text-xs text-muted">اولین دیدگاه را بنویسید</span>
             )}
+            {activeLabels.map((label) => (
+              <span key={label.id} className="badge" style={{ backgroundColor: label.color, color: label.textColor, borderColor: label.color }}>{label.name}</span>
+            ))}
             {product.collections.map((collection) => (
               <Link key={collection.slug} href={`/collections/${collection.slug}`} className="badge hover:border-ink">{collection.title}</Link>
             ))}
@@ -115,11 +126,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div className="mt-7">
             <BuyBox
               productId={product.id}
-              variants={product.variants.map((variant) => ({
+              variants={pricedVariants.map((variant) => ({
                 id: variant.id,
                 name: variant.name,
-                price: variant.price,
-                compareAtPrice: variant.compareAtPrice,
+                price: variant.pricing.price,
+                originalPrice: variant.pricing.originalPrice,
+                compareAtPrice: variant.pricing.compareAtPrice,
+                promotionTitle: variant.pricing.promotion?.title ?? null,
+                imageUrl: variant.imageUrl,
                 stock: variant.stock,
               }))}
               wishlistActive={Boolean(wishlist)}

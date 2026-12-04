@@ -51,8 +51,12 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ n
                 <span>
                   <span className="block">{item.productName}</span>
                   <span className="mt-0.5 block text-xs text-muted">{item.variantName}، {item.quantity} عدد</span>
+                  {item.promotionName ? <span className="mt-0.5 block text-[10px] text-accent">{item.promotionName}</span> : null}
                 </span>
-                <span className="num shrink-0 text-xs">{formatToman(item.lineTotal)}</span>
+                <span className="num shrink-0 text-end text-xs">
+                  {item.originalUnitPrice && item.originalUnitPrice > item.unitPrice ? <span className="block text-[10px] text-muted line-through">{formatToman(item.originalUnitPrice)}</span> : null}
+                  {formatToman(item.lineTotal)}
+                </span>
               </li>
             ))}
           </ul>
@@ -75,8 +79,9 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ n
           <div className="border border-rule bg-card p-5 text-sm">
             <h3 className="text-base">خلاصهٔ پرداخت</h3>
             <dl className="mt-3 space-y-2 text-xs">
-              <div className="flex justify-between"><dt className="text-muted">جمع کالاها</dt><dd className="num">{formatToman(order.subtotal)}</dd></div>
-              {order.discount > 0 ? <div className="flex justify-between text-success"><dt>تخفیف</dt><dd className="num">− {formatToman(order.discount)}</dd></div> : null}
+              <div className="flex justify-between"><dt className="text-muted">جمع کالاها</dt><dd className="num">{formatToman(order.subtotal + order.productDiscount)}</dd></div>
+              {order.productDiscount > 0 ? <div className="flex justify-between text-success"><dt>تخفیف محصولات</dt><dd className="num">− {formatToman(order.productDiscount)}</dd></div> : null}
+              {order.discount > 0 ? <div className="flex justify-between text-success"><dt>تخفیف سفارش</dt><dd className="num">− {formatToman(order.discount)}</dd></div> : null}
               <div className="flex justify-between"><dt className="text-muted">ارسال</dt><dd className="num">{order.shipping === 0 ? "رایگان" : formatToman(order.shipping)}</dd></div>
               <div className="flex justify-between border-t border-ink pt-2 text-sm"><dt>جمع</dt><dd className="num">{formatToman(order.total)}</dd></div>
               <div className="flex justify-between"><dt className="text-muted">پرداخت</dt><dd>{order.payments[0] ? PAYMENT_STATUS_LABELS[order.payments[0].status] : "ثبت نشده"}</dd></div>

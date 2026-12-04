@@ -59,7 +59,11 @@ export default async function CartPage() {
                   <h2 className="mt-1 text-lg font-normal">
                     <Link href={`/product/${item.slug}`} className="hover:text-accent">{item.name}</Link>
                   </h2>
-                  <p className="mt-1 text-xs text-muted">قیمت واحد: <span className="num">{formatToman(item.unitPrice)}</span></p>
+                  <p className="mt-1 text-xs text-muted">
+                    قیمت واحد: <span className="num">{formatToman(item.unitPrice)}</span>
+                    {item.originalUnitPrice > item.unitPrice ? <span className="num ms-2 text-[11px] line-through">{formatToman(item.originalUnitPrice)}</span> : null}
+                  </p>
+                  {item.promotionTitle ? <p className="mt-1 text-[11px] text-accent">{item.promotionTitle}</p> : null}
                   {!item.available ? (
                     <p className="mt-2 text-xs text-danger">{item.issue}</p>
                   ) : (
@@ -71,6 +75,7 @@ export default async function CartPage() {
                   {!item.available ? <div className="mt-3"><RemoveCartLine itemId={item.id} label={item.name} /></div> : null}
                 </div>
                 <div className="text-start sm:text-end">
+                  {item.originalLineTotal > item.lineTotal ? <p className="num text-[11px] text-muted line-through">{formatToman(item.originalLineTotal)}</p> : null}
                   <p className="num text-sm">{formatToman(item.lineTotal)}</p>
                 </div>
               </li>
@@ -91,16 +96,30 @@ export default async function CartPage() {
         <aside className="border border-rule bg-card p-5 lg:sticky lg:top-28 lg:self-start" aria-label="خلاصهٔ سفارش">
           <h2 className="text-xl">خلاصهٔ سفارش</h2>
           <dl className="mt-5 space-y-3 text-sm">
-            <div className="flex items-center justify-between"><dt className="text-ink-2">جمع کالاها</dt><dd className="num">{formatToman(cart.subtotal)}</dd></div>
-            {cart.discount > 0 ? <div className="flex items-center justify-between text-success"><dt>تخفیف {cart.couponCode ? `(${cart.couponCode})` : ""}</dt><dd className="num">− {formatToman(cart.discount)}</dd></div> : null}
+            <div className="flex items-center justify-between"><dt className="text-ink-2">جمع کالاها</dt><dd className="num">{formatToman(cart.originalSubtotal)}</dd></div>
+            {cart.productDiscount > 0 ? <div className="flex items-center justify-between text-success"><dt>تخفیف محصولات</dt><dd className="num">− {formatToman(cart.productDiscount)}</dd></div> : null}
+            {cart.couponDiscount > 0 ? <div className="flex items-center justify-between text-success"><dt>کد {cart.couponCode ?? ""}</dt><dd className="num">− {formatToman(cart.couponDiscount)}</dd></div> : null}
+            {cart.orderDiscount > 0 ? <div className="flex items-center justify-between text-success"><dt>کمپین سفارش</dt><dd className="num">− {formatToman(cart.orderDiscount)}</dd></div> : null}
+            {cart.shippingDiscount > 0 ? <div className="flex items-center justify-between text-success"><dt>تخفیف ارسال</dt><dd className="num">− {formatToman(cart.shippingDiscount)}</dd></div> : null}
+            {cart.tax > 0 ? <div className="flex items-center justify-between"><dt className="text-ink-2">مالیات</dt><dd className="num">{formatToman(cart.tax)}</dd></div> : null}
             <div className="flex items-center justify-between"><dt className="text-ink-2">برآورد ارسال ({standard.label})</dt><dd className="num">{cart.shipping === 0 ? "رایگان" : formatToman(cart.shipping)}</dd></div>
             <div className="flex items-center justify-between border-t border-ink pt-3 text-base"><dt>جمع نهایی</dt><dd className="num font-medium">{formatToman(cart.total)}</dd></div>
           </dl>
           <p className="mt-3 text-[11px] text-muted">هزینهٔ نهایی در مرحلهٔ پرداخت بر اساس روش ارسال انتخاب‌شده محاسبه می‌شود.</p>
 
           <div className="mt-6">
-            <CouponForm appliedCode={cart.couponCode} discount={cart.discount} />
+            <CouponForm appliedCode={cart.couponCode} discount={cart.couponDiscount} />
             {!cart.couponCode && cart.couponMessage ? <p className="mt-2 text-xs text-danger">{cart.couponMessage}</p> : null}
+            {cart.appliedPromotions.length > 0 ? (
+              <ul className="mt-3 space-y-1 border-t border-rule pt-3 text-[11px] text-muted">
+                {cart.appliedPromotions.map((promotion) => (
+                  <li key={promotion.id} className="flex items-center justify-between gap-2">
+                    <span>{promotion.title}</span>
+                    {promotion.amount > 0 ? <span className="num">− {formatToman(promotion.amount)}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
 
           {cart.hasIssues ? (

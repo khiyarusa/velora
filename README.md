@@ -20,6 +20,10 @@ Built by **Amin** — Telegram: [@Mozrd](https://t.me/Mozrd).
 | --- | --- |
 | ![Shop](docs/screenshots/shop.webp) | ![Admin dashboard](docs/screenshots/admin-dashboard.webp) |
 
+| Promotions studio | Inventory |
+| --- | --- |
+| ![Promotions](docs/screenshots/admin-promotions.webp) | ![Inventory](docs/screenshots/admin-inventory.webp) |
+
 | Mobile home | Checkout |
 | --- | --- |
 | ![Mobile home](docs/screenshots/home-mobile.webp) | ![Checkout](docs/screenshots/checkout.webp) |
@@ -35,10 +39,11 @@ More screenshots are in [`docs/screenshots`](docs/screenshots).
 - Persian RTL layout with a custom design system, self-hosted Vazirmatn, Noto Naskh Arabic and Cormorant Garamond.
 - Editorial homepage with a campaign hero, featured collection, skin-concern index, bestseller rail, brand statement, three-step ritual, journal, newsletter and trust band.
 - Product catalogue with search, category, brand, skin type, hair type, collection, price, availability filters, sorting and pagination.
-- Product pages with gallery, variants, stock-aware cart, wishlist, ingredients, usage, warnings, specifications, reviews and related products.
+- Product pages with gallery, variants, stock-aware cart, wishlist, ingredients, usage, warnings, specifications, reviews, related products, campaign pricing and marketing labels.
 - Cookie-backed guest cart merged into the customer cart on login.
-- Coupon validation performed on the server.
-- Checkout with address, shipping options, server-side re-pricing, inventory checks and real order records.
+- A promotions engine covering coupon codes, automatic product/category campaigns, order-level discounts and free shipping, with date windows, limits, priority, exclusions and stacking rules.
+- Coupon and campaign validation performed on the server; effective prices are shown consistently on cards, product pages, cart, checkout and order records.
+- Checkout with address, shipping options, server-side re-pricing, product-discount snapshots, inventory checks and real order records.
 - Simulated payment screen with a payment-provider abstraction ready for a real gateway.
 - Customer registration, login, profile, addresses, wishlist, review management and order history.
 - Recently viewed products stored locally in the browser.
@@ -46,9 +51,12 @@ More screenshots are in [`docs/screenshots`](docs/screenshots).
 ### Administration
 
 - Role-protected dashboard with real database metrics (labelled as demonstration data).
-- Product management with variants, pricing, stock, images, ingredients, attributes, SEO and archive state.
-- Category, brand and collection CRUD.
-- Order search, filters, detail view, timeline, inventory-aware status transitions and simulated payments.
+- Professional product table with search, status/category/label/stock filters, sorting, pagination and bulk actions (activate, draft, archive, category, label, stock, group discount).
+- Product editor with device uploads, image reordering/primary image, variant images, variant pricing/stock, draft/active/archived status, barcode, tags, low-stock thresholds, labels, attributes, ingredients and SEO.
+- Category, parent-category, brand, collection and product-label CRUD.
+- Dedicated promotions studio with live customer preview, coupon/automatic campaigns, product/category targeting, exclusions, date scheduling, usage limits, priority, stacking and free shipping.
+- Inventory workspace with variant stock, low-stock thresholds, stock adjustments, reasons and movement history.
+- Order search, filters, detail view, timeline, confirmed/processing state machine, inventory-aware transitions and simulated payments.
 - Customer directory and account activation controls.
 - Coupons with percentage/fixed discounts, minimum spend, usage limits, per-user limits and expiry.
 - Banner, article and static page management.
@@ -187,8 +195,8 @@ In this constrained Linux environment the Playwright Chromium system libraries w
 Last verified run in this environment:
 
 - TypeScript: clean
-- Unit tests: **25 passed**
-- End-to-end tests: **4 passed** (storefront/checkout, registration/login, admin product/order management, customer/admin authorization)
+- Unit tests: **36 passed**
+- End-to-end tests: **4 passed** (storefront + promotion pricing + checkout, registration/login, admin product/bulk archive/order/promotion management, customer/admin authorization)
 - Production build: successful
 - Hallmark static audit: **0 FAIL / 0 REFLEX / 0 WARN**
 - Hallmark rendered audit (homepage, 1280/1440/1920 + mobile): **0 FAIL / 0 REFLEX / 0 WARN**
@@ -220,7 +228,7 @@ src/
     admin/               admin login + protected dashboard
     api/                 health and admin upload routes
   components/            brand, storefront, account, admin, UI primitives
-  lib/                   db, auth, cart, orders, payments, settings, text, SEO helpers
+  lib/                   db, auth, cart, orders, promotions, payments, settings, text, SEO helpers
   server/actions/        auth, cart, checkout, account, admin mutations
 prisma/
   schema.prisma

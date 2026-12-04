@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Alert } from "@/components/ui/primitives";
+import { ConfirmAction } from "@/components/admin/confirm-action";
 import { deleteBrandAction, saveBrandAction } from "@/server/actions/admin";
 
 export const dynamic = "force-dynamic";
@@ -54,10 +55,7 @@ export default async function AdminBrandsPage({
                   <td>
                     <div className="flex items-center gap-3">
                       <Link href={`/admin/brands?edit=${brand.id}`} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
-                      <form action={deleteBrandAction}>
-                        <input type="hidden" name="id" value={brand.id} />
-                        <button type="submit" disabled={brand._count.products > 0} className="text-xs text-muted underline underline-offset-4 hover:text-danger disabled:opacity-40">حذف</button>
-                      </form>
+                      <ConfirmAction action={deleteBrandAction} fields={{ id: brand.id }} title="حذف برند" description="آیا از حذف این برند مطمئن هستید؟ این عملیات در صورت نداشتن وابستگی انجام می‌شود." trigger="حذف" />
                     </div>
                   </td>
                 </tr>

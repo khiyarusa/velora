@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Alert } from "@/components/ui/primitives";
+import { ConfirmAction } from "@/components/admin/confirm-action";
 import { COLLECTION_KIND_LABELS } from "@/lib/constants";
 import { deleteCollectionAction, saveCollectionAction } from "@/server/actions/admin";
 
@@ -62,10 +63,7 @@ export default async function AdminCollectionsPage({
                   <td>
                     <div className="flex items-center gap-3">
                       <Link href={`/admin/collections?edit=${collection.id}`} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
-                      <form action={deleteCollectionAction}>
-                        <input type="hidden" name="id" value={collection.id} />
-                        <button type="submit" className="text-xs text-muted underline underline-offset-4 hover:text-danger">حذف</button>
-                      </form>
+                      <ConfirmAction action={deleteCollectionAction} fields={{ id: collection.id }} title="حذف کالکسیون" description="آیا از حذف این کالکسیون مطمئن هستید؟ این عملیات در صورت نداشتن وابستگی انجام می‌شود." trigger="حذف" />
                     </div>
                   </td>
                 </tr>

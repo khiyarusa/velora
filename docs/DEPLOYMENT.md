@@ -51,7 +51,8 @@ Use a process manager (systemd, PM2, Docker) and put a TLS-terminating proxy in 
 ## Database migrations
 
 - Never use `prisma db push` in production.
-- Commit migrations and run `prisma migrate deploy`.
+- Commit migrations and run `prisma migrate deploy`. The promotion/catalog migration backfills product status, coupon display fields and order-item list prices.
+- After upgrading an existing database, run `prisma generate` before starting the new build.
 - Back up before applying migrations.
 - The seed is destructive and intended only for demonstration databases.
 

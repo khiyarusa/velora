@@ -1,26 +1,40 @@
 import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
-import { CART_COOKIE, COUPON_COOKIE, CART_DAYS, type ShippingMethod } from "@/lib/constants";
+import { CART_COOKIE, COUPON_COOKIE, CART_DAYS } from "@/lib/constants";
 import { getSessionUser } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
-import { calculateTotals, type CouponLike } from "@/lib/orders";
-import { validateCoupon } from "@/lib/orders";
+import { shippingCost } from "@/lib/orders";
+import {
+  bestOrderPromotion,
+  evaluateCoupon,
+  getCouponByCode,
+  getPromotionUsageCount,
+  getStorePromotions,
+  priceVariant,
+  type AppliedPromotion,
+  type PromotionLine,
+} from "@/lib/promotions";
 
 export type CartLine = {
   id: string;
   productId: string;
   variantId: string;
+  categoryId: string;
   slug: string;
   name: string;
   variantName: string;
   image: string;
   imageAlt: string;
   unitPrice: number;
+  originalUnitPrice: number;
   compareAtPrice: number | null;
+  productDiscount: number;
+  promotionTitle: string | null;
   quantity: number;
   stock: number;
   lineTotal: number;
+  originalLineTotal: number;
   available: boolean;
   issue: string | null;
 };
@@ -30,11 +44,19 @@ export type CartView = {
   items: CartLine[];
   count: number;
   subtotal: number;
+  originalSubtotal: number;
+  productDiscount: number;
   discount: number;
+  couponDiscount: number;
+  orderDiscount: number;
+  shippingDiscount: number;
   shipping: number;
+  tax: number;
   total: number;
   couponCode: string | null;
+  couponTitle: string | null;
   couponMessage: string | null;
+  appliedPromotions: AppliedPromotion[];
   hasIssues: boolean;
   shippingThreshold: number;
   freeShipping: boolean;
@@ -45,11 +67,19 @@ const emptyView = (threshold = 1_500_000): CartView => ({
   items: [],
   count: 0,
   subtotal: 0,
+  originalSubtotal: 0,
+  productDiscount: 0,
   discount: 0,
+  couponDiscount: 0,
+  orderDiscount: 0,
+  shippingDiscount: 0,
   shipping: 0,
+  tax: 0,
   total: 0,
   couponCode: null,
+  couponTitle: null,
   couponMessage: null,
+  appliedPromotions: [],
   hasIssues: false,
   shippingThreshold: threshold,
   freeShipping: false,
@@ -70,6 +100,7 @@ const cartInclude = {
     include: {
       product: {
         include: {
+          category: { select: { parentId: true } },
           images: { orderBy: { sortOrder: "asc" as const }, take: 1 },
         },
       },
@@ -89,20 +120,8 @@ async function findCart(token: string | undefined, userId: string | undefined) {
   return null;
 }
 
-async function readCoupon(code: string | null, subtotal: number) {
-  if (!code) return { coupon: null as CouponLike | null, message: null as string | null, discount: 0 };
-  const coupon = await db.coupon.findUnique({ where: { code } });
-  if (!coupon) return { coupon: null, message: "این کد تخفیف وجود ندارد.", discount: 0 };
-  const result = validateCoupon(coupon, subtotal);
-  return {
-    coupon: result.valid ? coupon : null,
-    message: result.message,
-    discount: result.discount,
-  };
-}
-
 export async function getCartView(): Promise<CartView> {
-  const [jar, user, settings] = await Promise.all([cookies(), getSessionUser(), getSettings()]);
+  const [jar, user, settings, promotions] = await Promise.all([cookies(), getSessionUser(), getSettings(), getStorePromotions()]);
   const threshold = Number(settings["shipping.freeThreshold"]) || 1_500_000;
   const token = jar.get(CART_COOKIE)?.value;
   const cart = await findCart(token, user?.id);
@@ -110,7 +129,7 @@ export async function getCartView(): Promise<CartView> {
   if (!cart) return emptyView(threshold);
 
   const items: CartLine[] = cart.items.map((item) => {
-    const issue = !item.product.isActive
+    const issue = item.product.status !== "ACTIVE" || !item.product.isActive
       ? "این محصول دیگر در فروشگاه عرضه نمی‌شود."
       : !item.variant.isActive
         ? "این تنوع دیگر موجود نیست."
@@ -119,45 +138,123 @@ export async function getCartView(): Promise<CartView> {
           : item.quantity > item.variant.stock
             ? `فقط ${item.variant.stock} عدد در انبار موجود است.`
             : null;
-
+    const pricing = priceVariant({ ...item.product, categoryParentId: item.product.category?.parentId ?? null }, item.variant, promotions);
     return {
       id: item.id,
       productId: item.productId,
       variantId: item.variantId,
+      categoryId: item.product.categoryId,
       slug: item.product.slug,
       name: item.product.name,
       variantName: item.variant.name,
       image: item.product.images[0]?.url ?? "/images/products/serum-vitamin-c.jpg",
       imageAlt: item.product.images[0]?.alt ?? item.product.name,
-      unitPrice: item.variant.price,
-      compareAtPrice: item.variant.compareAtPrice ?? item.product.compareAtPrice,
+      unitPrice: pricing.price,
+      originalUnitPrice: pricing.originalPrice,
+      compareAtPrice: pricing.compareAtPrice,
+      productDiscount: pricing.discount,
+      promotionTitle: pricing.promotion?.title ?? null,
       quantity: item.quantity,
       stock: item.variant.stock,
-      lineTotal: item.variant.price * item.quantity,
+      lineTotal: pricing.price * item.quantity,
+      originalLineTotal: pricing.originalPrice * item.quantity,
       available: !issue,
       issue,
     };
   });
 
-  const subtotal = items.filter((item) => item.available).reduce((sum, item) => sum + item.lineTotal, 0);
-  const code = jar.get(COUPON_COOKIE)?.value ?? null;
-  const coupon = await readCoupon(code, subtotal);
+  const available = items.filter((item) => item.available);
+  const subtotal = available.reduce((sum, item) => sum + item.lineTotal, 0);
+  const originalSubtotal = available.reduce((sum, item) => sum + item.originalLineTotal, 0);
+  const productDiscount = originalSubtotal - subtotal;
+  const promoLines: PromotionLine[] = available.map((item) => ({
+    productId: item.productId,
+    categoryId: item.categoryId,
+    unitPrice: item.unitPrice,
+    originalUnitPrice: item.originalUnitPrice,
+    quantity: item.quantity,
+    lineTotal: item.lineTotal,
+    promotionId: item.promotionTitle ? "auto" : null,
+    promotionTitle: item.promotionTitle,
+  }));
+
   const config = shippingConfig(settings);
-  const totals = calculateTotals(subtotal, coupon.coupon, "standard", config);
+  const baseShipping = shippingCost(subtotal, "standard", config);
+  const code = jar.get(COUPON_COOKIE)?.value ?? null;
+  const coupon = await getCouponByCode(code);
+  let couponEval = evaluateCoupon(coupon, promoLines, subtotal, baseShipping);
+
+  if (couponEval.valid && coupon && user && coupon.perUserLimit) {
+    const used = await getPromotionUsageCount(coupon.id, user.id);
+    if (used >= coupon.perUserLimit) {
+      couponEval = { ...couponEval, valid: false, amount: 0, message: "شما قبلاً از این کد در سقف مجاز استفاده کرده‌اید." };
+    }
+  }
+
+  const automaticOrder = bestOrderPromotion(promotions, promoLines, subtotal, baseShipping);
+  if (couponEval.valid && automaticOrder && !couponEval.promotion?.stackable) {
+    couponEval = { ...couponEval, valid: false, amount: 0, message: "این کد با کمپین خودکار فروشگاه قابل ترکیب نیست." };
+  }
+  const canStackAutomatic = automaticOrder && (!couponEval.valid || Boolean(couponEval.promotion?.stackable));
+
+  const automaticAmount = canStackAutomatic ? automaticOrder?.amount ?? 0 : 0;
+  const automaticScope = canStackAutomatic ? automaticOrder?.promotion.scope : null;
+  const couponAmount = couponEval.valid ? couponEval.amount : 0;
+  const couponScope = couponEval.valid ? couponEval.promotion?.scope : null;
+
+  const shippingDiscount = (automaticScope === "SHIPPING" ? automaticAmount : 0)
+    + (couponScope === "SHIPPING" ? couponAmount : 0);
+  const orderDiscount = (automaticScope === "ORDER" ? automaticAmount : 0)
+    + (couponScope && couponScope !== "SHIPPING" ? couponAmount : 0);
+  const shipping = Math.max(0, baseShipping - shippingDiscount);
+  const discount = orderDiscount;
+  const tax = Math.round(((subtotal - discount) * config.taxRate) / 100);
+  const total = Math.max(0, subtotal - discount + shipping + tax);
+
+  const appliedMap = new Map<string, AppliedPromotion>();
+  for (const item of available) {
+    if (item.promotionTitle) {
+      appliedMap.set(`product:${item.promotionTitle}`, { id: `product:${item.promotionTitle}`, title: item.promotionTitle, amount: 0, scope: "PRODUCTS" });
+    }
+  }
+  if (automaticAmount > 0 && automaticOrder) {
+    appliedMap.set(automaticOrder.promotion.id, {
+      id: automaticOrder.promotion.id,
+      title: automaticOrder.promotion.title ?? automaticOrder.promotion.internalName ?? "کمپین فروشگاه",
+      amount: automaticAmount,
+      scope: automaticOrder.promotion.scope,
+    });
+  }
+  if (couponEval.valid && couponEval.promotion) {
+    appliedMap.set(couponEval.promotion.id, {
+      id: couponEval.promotion.id,
+      title: couponEval.promotion.title ?? couponEval.promotion.internalName ?? couponEval.promotion.code ?? "کد تخفیف",
+      amount: couponAmount,
+      scope: couponEval.promotion.scope,
+    });
+  }
 
   return {
     cartId: cart.id,
     items,
     count: items.reduce((sum, item) => sum + item.quantity, 0),
     subtotal,
-    discount: totals.discount,
-    shipping: totals.shipping,
-    total: totals.total,
-    couponCode: totals.couponCode,
-    couponMessage: coupon.message,
+    originalSubtotal,
+    productDiscount,
+    discount,
+    couponDiscount: couponEval.valid && couponScope !== "SHIPPING" ? couponAmount : 0,
+    orderDiscount: orderDiscount - (couponScope && couponScope !== "SHIPPING" ? couponAmount : 0),
+    shippingDiscount,
+    shipping,
+    tax,
+    total,
+    couponCode: couponEval.valid ? coupon?.code ?? null : null,
+    couponTitle: couponEval.valid ? couponEval.label : null,
+    couponMessage: couponEval.message,
+    appliedPromotions: [...appliedMap.values()],
     hasIssues: items.some((item) => !item.available),
     shippingThreshold: threshold,
-    freeShipping: subtotal >= threshold,
+    freeShipping: shipping === 0 && subtotal > 0,
   };
 }
 
@@ -167,20 +264,6 @@ export async function getCartCount(): Promise<number> {
   const cart = await findCart(token, user?.id);
   if (!cart) return 0;
   return cart.items.reduce((sum, item) => sum + item.quantity, 0);
-}
-
-export async function getAppliedCouponForSubtotal(subtotal: number) {
-  const jar = await cookies();
-  return readCoupon(jar.get(COUPON_COOKIE)?.value ?? null, subtotal);
-}
-
-export function checkoutShipping(
-  subtotal: number,
-  method: ShippingMethod,
-  settings: Record<string, string>,
-  coupon: CouponLike | null,
-) {
-  return calculateTotals(subtotal, coupon, method, shippingConfig(settings));
 }
 
 /** Server actions only: creates or resolves the active cart and writes the cookie. */
@@ -194,7 +277,6 @@ export async function getOrCreateCart() {
   const userCart = user ? await db.cart.findFirst({ where: { userId: user.id }, include: cartInclude }) : null;
 
   if (userCart && cart && userCart.id !== cart.id) {
-    // Merge the guest cart into the signed-in cart, respecting stock.
     for (const item of cart.items) {
       const variant = await db.productVariant.findUnique({ where: { id: item.variantId } });
       if (!variant || !variant.isActive) continue;

@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { Plus, Trash2, Upload } from "lucide-react";
+import { useActionState, useEffect, useState } from "react";
+import { ArrowDown, ArrowUp, Plus, Trash2, Upload } from "lucide-react";
 import { saveProductAction, type AdminState } from "@/server/actions/admin";
 import { FormStatus } from "@/components/ui/primitives";
-import { HAIR_TYPE_LABELS, SKIN_TYPE_LABELS } from "@/lib/constants";
+import { HAIR_TYPE_LABELS, PRODUCT_STATUS_LABELS, SKIN_TYPE_LABELS } from "@/lib/constants";
 
 type Variant = {
   id?: string;
@@ -13,6 +13,7 @@ type Variant = {
   price: number;
   compareAtPrice: number | null;
   stock: number;
+  imageUrl: string | null;
   isActive: boolean;
 };
 type ImageItem = { url: string; alt: string };
@@ -33,11 +34,15 @@ export type ProductFormData = {
   purposes: string;
   seoTitle: string;
   seoDescription: string;
-  isActive: boolean;
+  status: string;
+  barcode: string;
+  lowStockThreshold: number;
+  tags: string;
   isFeatured: boolean;
   skinTypes: string[];
   hairTypes: string[];
   collectionIds: string[];
+  labelIds: string[];
   variants: Variant[];
   images: ImageItem[];
   ingredients: Ingredient[];
@@ -51,13 +56,18 @@ export function ProductForm({
   categories,
   brands,
   collections,
+  labels,
 }: {
   initial: ProductFormData;
   categories: Array<{ id: string; name: string }>;
   brands: Array<{ id: string; name: string }>;
   collections: Array<{ id: string; title: string }>;
+  labels: Array<{ id: string; name: string; color: string; textColor: string }>;
 }) {
   const [state, formAction, pending] = useActionState<AdminState, FormData>(saveProductAction, null);
+  useEffect(() => {
+    if (state?.redirect) window.location.assign(state.redirect);
+  }, [state]);
   const [variants, setVariants] = useState<Variant[]>(initial.variants);
   const [images, setImages] = useState<ImageItem[]>(initial.images);
   const [ingredients, setIngredients] = useState<Ingredient[]>(initial.ingredients);
@@ -65,7 +75,9 @@ export function ProductForm({
   const [skinTypes, setSkinTypes] = useState<string[]>(initial.skinTypes);
   const [hairTypes, setHairTypes] = useState<string[]>(initial.hairTypes);
   const [collectionIds, setCollectionIds] = useState<string[]>(initial.collectionIds);
+  const [labelIds, setLabelIds] = useState<string[]>(initial.labelIds);
   const [uploading, setUploading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState("");
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [name, setName] = useState(initial.name);
 
@@ -73,21 +85,36 @@ export function ProductForm({
     setter(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
   };
 
-  const uploadImage = async (file: File) => {
+  const uploadImage = async (files: FileList) => {
     setUploadError(null);
     setUploading(true);
     try {
-      const body = new FormData();
-      body.set("file", file);
-      const response = await fetch("/api/admin/upload", { method: "POST", body });
-      const data = (await response.json()) as { url?: string; error?: string };
-      if (!response.ok || !data.url) throw new Error(data.error ?? "بارگذاری تصویر ممکن نشد.");
-      setImages((list) => [...list, { url: data.url!, alt: name || "تصویر محصول" }]);
+      const all = Array.from(files);
+      for (let index = 0; index < all.length; index += 1) {
+        setUploadStatus(`${index + 1} از ${all.length}`);
+        const body = new FormData();
+        body.set("file", all[index]);
+        const response = await fetch("/api/admin/upload", { method: "POST", body });
+        const data = (await response.json()) as { url?: string; error?: string };
+        if (!response.ok || !data.url) throw new Error(data.error ?? "بارگذاری تصویر ممکن نشد.");
+        setImages((list) => [...list, { url: data.url!, alt: name || "تصویر محصول" }]);
+      }
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : "بارگذاری تصویر ممکن نشد.");
     } finally {
       setUploading(false);
+      setUploadStatus("");
     }
+  };
+
+  const moveImage = (index: number, direction: -1 | 1) => {
+    setImages((list) => {
+      const target = index + direction;
+      if (target < 0 || target >= list.length) return list;
+      const copy = [...list];
+      [copy[index], copy[target]] = [copy[target], copy[index]];
+      return copy;
+    });
   };
 
   return (
@@ -100,6 +127,7 @@ export function ProductForm({
       {skinTypes.map((type) => <input key={type} type="hidden" name="skinTypes" value={type} />)}
       {hairTypes.map((type) => <input key={type} type="hidden" name="hairTypes" value={type} />)}
       {collectionIds.map((id) => <input key={id} type="hidden" name="collectionIds" value={id} />)}
+      {labelIds.map((id) => <input key={id} type="hidden" name="labelIds" value={id} />)}
 
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-4">
         <div>
@@ -150,7 +178,24 @@ export function ProductForm({
                 <label htmlFor="purposes">کاربردها (با ویرگول جدا کنید)</label>
                 <input id="purposes" name="purposes" defaultValue={initial.purposes} className="input" placeholder="آبرسانی، آرامش، درخشش" />
               </div>
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="isActive" defaultChecked={initial.isActive} className="checkbox" /> فعال در فروشگاه</label>
+              <div className="field">
+                <label htmlFor="status">وضعیت محصول</label>
+                <select id="status" name="status" defaultValue={initial.status} className="select">
+                  {Object.entries(PRODUCT_STATUS_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="barcode">بارکد</label>
+                <input id="barcode" name="barcode" defaultValue={initial.barcode} className="input" dir="ltr" />
+              </div>
+              <div className="field">
+                <label htmlFor="lowStockThreshold">آستانهٔ کم‌موجودی</label>
+                <input id="lowStockThreshold" name="lowStockThreshold" type="number" min={0} defaultValue={initial.lowStockThreshold} className="input" dir="ltr" />
+              </div>
+              <div className="field">
+                <label htmlFor="tags">برچسب‌های جست‌وجو</label>
+                <input id="tags" name="tags" defaultValue={initial.tags} className="input" placeholder="روتین، وگان، پرفروش" />
+              </div>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="isFeatured" defaultChecked={initial.isFeatured} className="checkbox" /> نمایش در محصولات ویژه</label>
             </div>
           </section>
@@ -160,7 +205,7 @@ export function ProductForm({
               <h2 className="text-lg">تنوع‌ها و قیمت</h2>
               <button
                 type="button"
-                onClick={() => setVariants((list) => [...list, { name: "", sku: `VL-${Date.now().toString().slice(-8)}`, price: 0, compareAtPrice: null, stock: 0, isActive: true }])}
+                onClick={() => setVariants((list) => [...list, { name: "", sku: `VL-${Date.now().toString().slice(-8)}`, price: 0, compareAtPrice: null, stock: 0, imageUrl: null, isActive: true }])}
                 className="btn btn-sm"
               >
                 <Plus className="h-3.5 w-3.5" /> افزودن تنوع
@@ -190,6 +235,13 @@ export function ProductForm({
                       <label>موجودی</label>
                       <input aria-label="موجودی تنوع" type="number" min={0} value={variant.stock} onChange={(event) => setVariants((list) => list.map((row, i) => i === index ? { ...row, stock: Number(event.target.value) } : row))} className="input" dir="ltr" />
                     </div>
+                    <div className="field">
+                      <label>تصویر این تنوع</label>
+                      <select aria-label="تصویر تنوع" value={variant.imageUrl ?? ""} onChange={(event) => setVariants((list) => list.map((row, i) => i === index ? { ...row, imageUrl: event.target.value || null } : row))} className="select text-xs">
+                        <option value="">بدون تصویر مستقل</option>
+                        {images.map((image) => <option key={image.url} value={image.url}>{image.alt || image.url}</option>)}
+                      </select>
+                    </div>
                     <div className="flex items-end justify-between gap-2">
                       <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={variant.isActive} onChange={(event) => setVariants((list) => list.map((row, i) => i === index ? { ...row, isActive: event.target.checked } : row))} className="checkbox" /> فعال</label>
                       <button type="button" disabled={variants.length === 1} onClick={() => setVariants((list) => list.filter((_, i) => i !== index))} className="icon-btn text-muted hover:text-danger" aria-label="حذف تنوع"><Trash2 className="h-4 w-4" /></button>
@@ -204,8 +256,8 @@ export function ProductForm({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg">تصاویر</h2>
               <label className="btn btn-sm cursor-pointer">
-                <Upload className="h-3.5 w-3.5" /> {uploading ? "در حال بارگذاری" : "بارگذاری تصویر"}
-                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadImage(file); event.target.value = ""; }} />
+                <Upload className="h-3.5 w-3.5" /> {uploading ? `بارگذاری ${uploadStatus}` : "بارگذاری تصویر"}
+                <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={uploading} onChange={(event) => { if (event.target.files?.length) void uploadImage(event.target.files); event.target.value = ""; }} />
               </label>
             </div>
             {uploadError ? <p className="mt-2 text-xs text-danger">{uploadError}</p> : null}
@@ -214,9 +266,12 @@ export function ProductForm({
                 <div key={`${image.url}-${index}`} className="border border-rule p-2">
                   <div className="relative aspect-[4/5] bg-paper-2">
                     <img src={image.url} alt={image.alt} className="h-full w-full object-cover" />
+                    {index === 0 ? <span className="absolute start-1 top-1 badge badge-accent text-[10px]">تصویر اصلی</span> : null}
                   </div>
                   <input value={image.alt} onChange={(event) => setImages((list) => list.map((row, i) => i === index ? { ...row, alt: event.target.value } : row))} className="input mt-2 h-9 min-h-9 text-xs" placeholder="متن جایگزین" />
-                  <div className="mt-2 flex items-center justify-between gap-2">
+                  <div className="mt-2 flex items-center gap-1">
+                    <button type="button" disabled={index === 0} onClick={() => moveImage(index, -1)} className="icon-btn h-8 w-8 disabled:opacity-30" aria-label="تصویر قبلی"><ArrowUp className="h-3.5 w-3.5" /></button>
+                    <button type="button" disabled={index === images.length - 1} onClick={() => moveImage(index, 1)} className="icon-btn h-8 w-8 disabled:opacity-30" aria-label="تصویر بعدی"><ArrowDown className="h-3.5 w-3.5" /></button>
                     <input value={image.url} onChange={(event) => setImages((list) => list.map((row, i) => i === index ? { ...row, url: event.target.value } : row))} className="input h-8 min-h-8 flex-1 text-[10px]" dir="ltr" />
                     <button type="button" disabled={images.length === 1} onClick={() => setImages((list) => list.filter((_, i) => i !== index))} className="icon-btn h-8 w-8 text-muted hover:text-danger" aria-label="حذف تصویر"><Trash2 className="h-3.5 w-3.5" /></button>
                   </div>
@@ -300,6 +355,19 @@ export function ProductForm({
             <div className="mt-3 grid gap-2">
               {collections.map((collection) => (
                 <label key={collection.id} className="flex items-center gap-2 text-xs"><input type="checkbox" checked={collectionIds.includes(collection.id)} onChange={() => toggle(collectionIds, collection.id, setCollectionIds)} className="checkbox" /> {collection.title}</label>
+              ))}
+            </div>
+          </section>
+
+          <section className="border border-rule bg-card p-5">
+            <h2 className="text-lg">برچسب‌های بازاریابی</h2>
+            <div className="mt-3 grid gap-2">
+              {labels.length === 0 ? <p className="text-xs text-muted">هنوز برچسبی ساخته نشده است.</p> : null}
+              {labels.map((label) => (
+                <label key={label.id} className="flex items-center gap-2 text-xs">
+                  <input type="checkbox" checked={labelIds.includes(label.id)} onChange={() => toggle(labelIds, label.id, setLabelIds)} className="checkbox" />
+                  <span className="badge border-0" style={{ backgroundColor: label.color, color: label.textColor }}>{label.name}</span>
+                </label>
               ))}
             </div>
           </section>

@@ -5,7 +5,7 @@
 ### Authentication and sessions
 
 - bcrypt hashing (cost 12); passwords are never logged or returned to the client.
-- Random 32-byte session tokens; only SHA-256 hashes are persisted.
+- Random 32-byte session tokens; only HMAC-SHA256 hashes keyed by `SESSION_SECRET` are persisted.
 - httpOnly, SameSite=Lax cookies; `Secure` in production; 30-day expiry.
 - Sessions are invalidated when a customer is deactivated.
 - Login, registration and admin login are rate-limited in-process.
@@ -22,14 +22,17 @@
 - Zod schemas validate auth, addresses, checkout, reviews, coupons, product/category/brand/collection content and admin forms.
 - Prisma parameterizes queries; there is no raw SQL from user input.
 - React escapes rendered content. Article and page bodies are rendered as text paragraphs; no raw HTML injection.
-- Uploads: 4 MB limit, MIME allow-list, Sharp re-encode to WebP (strips metadata and rejects malformed images), random filename.
+- Uploads: 4 MB limit per file, MIME allow-list, Sharp re-encode to WebP (strips metadata and rejects malformed images), random filename; product image URLs are restricted to local `/images` and `/uploads` paths.
+- Promotion/product/category arrays are bounded by Zod, and all promotion mutations require an admin session.
 - Next.js server actions have built-in origin checks; the upload route additionally checks Origin against Host.
 
 ### Commerce
 
 - Client totals are ignored. Every order re-reads variant prices and stock.
-- Coupons are re-validated against subtotal, date window, usage ceiling and active state.
-- Order status transitions are constrained by an explicit allow-list.
+- Coupons and automatic campaigns are re-validated against scope, eligibility/exclusions, subtotal, date window, usage ceiling, per-customer limits, priority and stacking rules.
+- Effective product prices, order discounts and shipping discounts are always recalculated server-side at checkout; client-submitted prices are ignored.
+- Promotion snapshots and per-line list/effective prices are persisted on the order.
+- Order status transitions are constrained by an explicit allow-list, including the confirmed step.
 - Paid orders decrement stock inside a transaction and write inventory movements.
 - Cancellation/refund restores stock and reverses coupon redemption transactionally.
 - Simulated payments are clearly labelled; no card fields exist.
@@ -58,6 +61,8 @@ Sensitive admin mutations write `AuditLog` rows with actor, entity, action and m
 6. **Demo seed credentials must be changed.**
 7. **Simulated payment only.** A real PSP requires signed callback verification, idempotency keys and reconciliation.
 8. **No distributed transaction idempotency.** Payment actions are protected by order status, but a production gateway should add a provider event ID store.
+9. **Automatic product campaigns are intentionally evaluated one best offer per product** unless combined with a stackable order/coupon promotion. This is documented in the admin preview; a multi-offer line-stacking engine is a future enhancement.
+10. **Per-customer limits for automatic campaigns are checked at checkout** against order snapshots; code-based coupons also use single-order redemptions. A dedicated promotion-redemption table would make this more scalable.
 
 ## Dependency review
 

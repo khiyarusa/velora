@@ -14,8 +14,8 @@
 | Group | Models |
 | --- | --- |
 | Identity | `User`, `Session`, `Address` |
-| Catalogue | `Category`, `Brand`, `Collection`, `Product`, `ProductVariant`, `ProductImage`, `ProductIngredient`, `ProductAttribute` |
-| Commerce | `Cart`, `CartItem`, `Order`, `OrderItem`, `Payment`, `OrderEvent`, `Coupon`, `CouponRedemption` |
+| Catalogue | `Category` (parent/child), `Brand`, `Collection`, `Product`, `ProductVariant`, `ProductImage`, `ProductIngredient`, `ProductAttribute`, `ProductLabel`, `ProductLabelAssignment` |
+| Commerce | `Cart`, `CartItem`, `Order`, `OrderItem`, `Payment`, `OrderEvent`, `Coupon` (promotions), `CouponRedemption`, promotion target/exclusion tables |
 | Engagement | `Review`, `Wishlist` |
 | Content | `Article`, `Banner`, `Page`, `StoreSetting`, `NewsletterSubscriber` |
 | Operations | `InventoryMovement`, `AuditLog` |
@@ -29,12 +29,17 @@
 - `searchText` — normalised name, subtitle, description, ingredients, purposes, category and brand for Persian-tolerant search.
 - `skinTypes`, `hairTypes` — PostgreSQL enum arrays for filtering.
 - `purposes` — free-form benefit tags, configured by admins.
+- `tags` — searchable admin/product tags.
+- `status` — `DRAFT`, `ACTIVE`, `ARCHIVED`; `isActive` is kept in sync for legacy queries.
+- `barcode`, `lowStockThreshold` — operational product data.
+- `labels` through `ProductLabelAssignment`.
 - `ratingAverage`, `ratingCount` — cached from approved reviews.
 
 ### ProductVariant
 
 - `sku` unique across the catalogue.
 - `stock` integer; `price` and `compareAtPrice` per variant.
+- `imageUrl` supports a variant-specific image.
 - Active variants only appear in the storefront.
 
 ### Order
@@ -42,22 +47,24 @@
 - `number` human-readable (`VL-1405-1001`), unique.
 - `publicToken` unguessable token used for the guest confirmation URL. Account pages still require ownership by `userId`.
 - `shippingMethod` snapshot (`standard` / `express`).
-- Totals: `subtotal`, `discount`, `shipping`, `tax`, `total`.
-- Statuses: `PENDING`, `AWAITING_PAYMENT`, `PAID`, `PROCESSING`, `SHIPPED`, `DELIVERED`, `CANCELLED`, `REFUNDED`.
+- Totals: `subtotal`, `productDiscount`, `discount`, `shipping`, `tax`, `total`.
+- `promotionSnapshot` JSON records applied campaigns.
+- Statuses: `PENDING`, `AWAITING_PAYMENT`, `PAID`, `CONFIRMED`, `PROCESSING`, `SHIPPED`, `DELIVERED`, `CANCELLED`, `REFUNDED`.
 
 ### OrderItem
 
-Stores product/variant references when available **and** immutable snapshots (`productName`, `variantName`, `sku`, `imageUrl`, `unitPrice`, `quantity`, `lineTotal`).
+Stores product/variant references when available **and** immutable snapshots (`productName`, `variantName`, `sku`, `imageUrl`, `originalUnitPrice`, `unitPrice`, `productDiscount`, `promotionName`, `quantity`, `lineTotal`).
 
-### Coupon
+### Coupon (promotion engine)
 
-- `PERCENT` or `FIXED`, `minSubtotal`, `maxUses`, `usedCount`, `perUserLimit`, `startsAt`, `endsAt`, `isActive`.
-- Redemptions are recorded once per order.
+- `PERCENT` or `FIXED`, `scope` (`ORDER|PRODUCTS|CATEGORIES|SHIPPING`), optional `code`, `automatic`, `priority`, `stackable`, `maxDiscount`, `maxUses`, `usedCount`, `perUserLimit`, dates and active flag.
+- Product/category inclusion and exclusion join tables.
 - `usedCount` increments when an order is paid, and is decremented if a paid order is cancelled/refunded.
+- Code-based redemptions are recorded once per order for per-customer checks.
 
 ### InventoryMovement
 
-Every paid order decrement and cancellation/refund increment writes a movement with `reason`, `orderId` and optional `actorId`.
+Every paid order decrement, admin adjustment and cancellation/refund writes a movement with `delta`, `stockAfter`, `reason`, optional `orderId`, optional `actorId` and optional note.
 
 ## Indexes and constraints
 
@@ -77,10 +84,12 @@ Key indexes include:
 
 - 4 users (1 admin, 3 customers), addresses, sessions are created at login.
 - 5 categories, 4 house brands, 12 collections.
-- 24 products with 30+ variants, images, ingredients, attributes and SEO.
+- 24 products with 30+ variants, images, ingredients, attributes, labels and SEO.
+- 6 marketing labels with assignments.
 - Approved demonstration reviews marked `isDemo`.
 - 6 historical orders across statuses, with payments and events.
-- 3 coupons (one expired), 3 journal articles, 2 banners, 7 static pages, settings and newsletter subscribers.
+- 3 code coupons (one expired) and 3 automatic campaigns (product, category, free shipping).
+- 3 journal articles, 2 banners, 7 static pages, settings and newsletter subscribers.
 
 ## Migration workflow
 

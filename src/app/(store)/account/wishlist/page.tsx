@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { productCardSelect, toCardData } from "@/lib/products";
+import { getStorePromotions } from "@/lib/promotions";
 import { ProductCard } from "@/components/store/product-card";
 import { WishlistRemoveButton } from "@/components/account/wishlist-remove-button";
 import { EmptyState } from "@/components/ui/primitives";
@@ -17,11 +18,12 @@ export const metadata: Metadata = {
 export default async function WishlistPage() {
   const user = await requireUser("/account/wishlist");
   const rows = await db.wishlist.findMany({
-    where: { userId: user.id },
+    where: { userId: user.id, product: { isActive: true, status: "ACTIVE" } },
     include: { product: { select: productCardSelect } },
     orderBy: { createdAt: "desc" },
   });
-  const products = rows.map((row) => toCardData(row.product)).filter((product) => Boolean(product));
+  const promotions = await getStorePromotions();
+  const products = rows.map((row) => toCardData(row.product, promotions)).filter((product) => Boolean(product));
 
   return (
     <div>

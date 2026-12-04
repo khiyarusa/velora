@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Alert } from "@/components/ui/primitives";
+import { ConfirmAction } from "@/components/admin/confirm-action";
 import {
   deleteArticleAction,
   deleteBannerAction,
@@ -67,7 +68,7 @@ export default async function AdminContentPage({
                     <td>
                       <div className="flex items-center gap-3">
                         <Link href={`/admin/content?editBanner=${item.id}`} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
-                        <form action={deleteBannerAction}><input type="hidden" name="id" value={item.id} /><button type="submit" className="text-xs text-muted underline underline-offset-4 hover:text-danger">حذف</button></form>
+                        <ConfirmAction action={deleteBannerAction} fields={{ id: item.id }} title="حذف بنر" description="حذف این بنر قطعی است. ادامه می‌دهید؟" trigger="حذف" />
                       </div>
                     </td>
                   </tr>
@@ -106,7 +107,7 @@ export default async function AdminContentPage({
                     <td>
                       <div className="flex items-center gap-3">
                         <Link href={`/admin/content?editArticle=${item.id}`} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
-                        <form action={deleteArticleAction}><input type="hidden" name="id" value={item.id} /><button type="submit" className="text-xs text-muted underline underline-offset-4 hover:text-danger">حذف</button></form>
+                        <ConfirmAction action={deleteArticleAction} fields={{ id: item.id }} title="حذف مقاله" description="حذف این مقاله قطعی است. ادامه می‌دهید؟" trigger="حذف" />
                       </div>
                     </td>
                   </tr>
@@ -142,7 +143,7 @@ export default async function AdminContentPage({
                     <td>
                       <div className="flex items-center gap-3">
                         <Link href={`/admin/content?editPage=${item.id}`} className="text-xs underline underline-offset-4 hover:text-accent">ویرایش</Link>
-                        <form action={deletePageAction}><input type="hidden" name="id" value={item.id} /><button type="submit" className="text-xs text-muted underline underline-offset-4 hover:text-danger">حذف</button></form>
+                        <ConfirmAction action={deletePageAction} fields={{ id: item.id }} title="حذف صفحه" description="حذف این صفحه قطعی است. ادامه می‌دهید؟" trigger="حذف" />
                       </div>
                     </td>
                   </tr>

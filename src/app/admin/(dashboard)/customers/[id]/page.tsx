@@ -21,7 +21,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
   if (!customer) notFound();
 
   const paidTotal = customer.orders
-    .filter((order) => ["PAID", "PROCESSING", "SHIPPED", "DELIVERED"].includes(order.status))
+    .filter((order) => ["PAID", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"].includes(order.status))
     .reduce((sum, order) => sum + order.total, 0);
 
   return (

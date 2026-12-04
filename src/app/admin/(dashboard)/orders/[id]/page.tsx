@@ -47,9 +47,9 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                 <tbody>
                   {order.items.map((item) => (
                     <tr key={item.id}>
-                      <td className="text-sm">{item.productName}<span className="mt-0.5 block text-[11px] text-muted">{item.variantName}</span></td>
+                      <td className="text-sm">{item.productName}<span className="mt-0.5 block text-[11px] text-muted">{item.variantName}</span>{item.promotionName ? <span className="mt-0.5 block text-[10px] text-accent">{item.promotionName}</span> : null}</td>
                       <td className="text-[11px]" dir="ltr">{item.sku}</td>
-                      <td className="num text-xs">{formatToman(item.unitPrice)}</td>
+                      <td className="num text-xs">{item.originalUnitPrice && item.originalUnitPrice > item.unitPrice ? <span className="block text-[10px] text-muted line-through">{formatToman(item.originalUnitPrice)}</span> : null}{formatToman(item.unitPrice)}</td>
                       <td className="num text-xs">{item.quantity}</td>
                       <td className="num text-xs">{formatToman(item.lineTotal)}</td>
                     </tr>
@@ -58,8 +58,9 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
               </table>
             </div>
             <dl className="border-t border-rule p-5 text-sm">
-              <div className="flex justify-between py-1"><dt className="text-muted">جمع کالاها</dt><dd className="num">{formatToman(order.subtotal)}</dd></div>
-              {order.discount > 0 ? <div className="flex justify-between py-1 text-success"><dt>تخفیف {order.coupon?.code ? `(${order.coupon.code})` : ""}</dt><dd className="num">− {formatToman(order.discount)}</dd></div> : null}
+              <div className="flex justify-between py-1"><dt className="text-muted">جمع کالاها</dt><dd className="num">{formatToman(order.subtotal + order.productDiscount)}</dd></div>
+              {order.productDiscount > 0 ? <div className="flex justify-between py-1 text-success"><dt>تخفیف محصولات</dt><dd className="num">− {formatToman(order.productDiscount)}</dd></div> : null}
+              {order.discount > 0 ? <div className="flex justify-between py-1 text-success"><dt>تخفیف سفارش {order.coupon?.code ? `(${order.coupon.code})` : ""}</dt><dd className="num">− {formatToman(order.discount)}</dd></div> : null}
               <div className="flex justify-between py-1"><dt className="text-muted">ارسال</dt><dd className="num">{order.shipping === 0 ? "رایگان" : formatToman(order.shipping)}</dd></div>
               <div className="mt-2 flex justify-between border-t border-ink pt-2 text-base"><dt>جمع</dt><dd className="num">{formatToman(order.total)}</dd></div>
             </dl>

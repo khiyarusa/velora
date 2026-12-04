@@ -58,13 +58,24 @@ export default async function CheckoutPage() {
 
       <div className="mt-10">
         <CheckoutForm
-          lines={cart.items.map((item) => ({ name: item.name, variantName: item.variantName, quantity: item.quantity, lineTotal: item.lineTotal }))}
+          lines={cart.items.map((item) => ({
+            name: item.name,
+            variantName: item.variantName,
+            quantity: item.quantity,
+            lineTotal: item.lineTotal,
+            originalLineTotal: item.originalLineTotal,
+            promotionTitle: item.promotionTitle,
+          }))}
           subtotal={cart.subtotal}
+          originalSubtotal={cart.originalSubtotal}
+          productDiscount={cart.productDiscount}
           discount={cart.discount}
           couponCode={cart.couponCode}
           shippingOptions={[shipping.standard, shipping.express]}
+          shippingZero={cart.shipping === 0}
           freeShippingThreshold={Number(settings["shipping.freeThreshold"]) || 1_500_000}
           taxRate={Number(settings["tax.rate"]) || 0}
+          appliedPromotions={cart.appliedPromotions.map((promotion) => promotion.title)}
           defaults={defaults}
         />
       </div>

@@ -48,8 +48,9 @@ export default async function PayOrderPage({ params }: { params: Promise<{ token
             ))}
           </ul>
           <dl className="mt-4 space-y-2 text-sm">
-            <div className="flex items-center justify-between"><dt className="text-ink-2">جمع کالاها</dt><dd className="num">{formatToman(order.subtotal)}</dd></div>
-            {order.discount > 0 ? <div className="flex items-center justify-between text-success"><dt>تخفیف</dt><dd className="num">− {formatToman(order.discount)}</dd></div> : null}
+            <div className="flex items-center justify-between"><dt className="text-ink-2">جمع کالاها</dt><dd className="num">{formatToman(order.subtotal + order.productDiscount)}</dd></div>
+            {order.productDiscount > 0 ? <div className="flex items-center justify-between text-success"><dt>تخفیف محصولات</dt><dd className="num">− {formatToman(order.productDiscount)}</dd></div> : null}
+            {order.discount > 0 ? <div className="flex items-center justify-between text-success"><dt>تخفیف سفارش</dt><dd className="num">− {formatToman(order.discount)}</dd></div> : null}
             <div className="flex items-center justify-between"><dt className="text-ink-2">ارسال</dt><dd className="num">{order.shipping === 0 ? "رایگان" : formatToman(order.shipping)}</dd></div>
             <div className="flex items-center justify-between border-t border-ink pt-3 text-base"><dt>مبلغ نهایی</dt><dd className="num font-medium">{formatToman(order.total)}</dd></div>
           </dl>

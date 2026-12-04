@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Check, Plus } from "lucide-react";
 import { addToCartAction } from "@/server/actions/cart";
 import { toggleWishlistAction } from "@/server/actions/account";
+import { useToast } from "@/components/ui/toast";
 
 export function QuickAdd({
   productId,
@@ -21,6 +22,7 @@ export function QuickAdd({
   inStock: boolean;
 }) {
   const router = useRouter();
+  const { show } = useToast();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -48,8 +50,11 @@ export function QuickAdd({
             setMessage(result?.ok ? "افزوده شد" : result?.error ?? "خطا");
             if (result?.ok) {
               setDone(true);
+              show("به سبد خرید اضافه شد.", "success");
               router.refresh();
               window.setTimeout(() => setDone(false), 1800);
+            } else {
+              show(result?.error ?? "افزودن به سبد ممکن نشد.", "error");
             }
           });
         }}

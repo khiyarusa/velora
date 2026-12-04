@@ -3,6 +3,8 @@ import { ArrowUpLeft, LogOut } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { Wordmark } from "@/components/brand/wordmark";
 import { AdminNav, MobileAdminNav } from "@/components/admin/admin-nav";
+import { AdminBreadcrumb, AdminQuickSearch } from "@/components/admin/admin-shell-client";
+import { ToastProvider } from "@/components/ui/toast";
 import { logoutAction } from "@/server/actions/auth";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +13,7 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
   const user = await requireAdmin();
 
   return (
+    <ToastProvider>
     <div className="min-h-[100svh] bg-paper lg:grid lg:grid-cols-[248px_1fr]">
       <aside className="admin-sidebar sticky top-0 hidden h-[100svh] flex-col overflow-y-auto p-5 lg:flex">
         <Link href="/admin" className="block px-2 text-paper"><Wordmark size="sm" className="[&_.text-ink]:text-paper" /></Link>
@@ -30,20 +33,23 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
       </aside>
 
       <div className="min-w-0">
-        <header className="admin-head flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
-          <div className="lg:hidden">
-            <MobileAdminNav><AdminNav /></MobileAdminNav>
+        <header className="admin-head sticky top-0 z-[200] flex flex-wrap items-center justify-between gap-3 bg-paper/95 px-4 py-3 backdrop-blur-sm sm:px-6 lg:px-8">
+          <div className="flex items-center gap-4">
+            <div className="lg:hidden">
+              <MobileAdminNav><AdminNav /></MobileAdminNav>
+            </div>
+            <AdminBreadcrumb />
           </div>
-          <div className="hidden lg:block">
-            <p className="text-xs text-muted">پنل مدیریت / {user.name}</p>
-          </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <AdminQuickSearch />
+            <Link href="/admin/inventory" className="hidden text-[11px] text-muted hover:text-ink sm:block">انبار</Link>
             <span className="badge">دادهٔ نمایشی</span>
-            <Link href="/" className="text-xs text-muted hover:text-ink">فروشگاه</Link>
+            <Link href="/" className="text-[11px] text-muted hover:text-ink">فروشگاه</Link>
           </div>
         </header>
         <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
       </div>
     </div>
+    </ToastProvider>
   );
 }

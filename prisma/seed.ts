@@ -861,7 +861,7 @@ const products: ProductSeed[] = [
     featured: true,
     variants: [
       { name: "۵۰ میلی‌لیتر", stock: 16 },
-      { name: "۱۰۰ میلی‌لیتر", price: 3_450_000, stock: 7 },
+      { name: "۱۰۰ میلی‌لیتر", price: 3_450_000, stock: 3 },
     ],
     ingredients: [
       { name: "برگاموت", note: "نت آغازین" },
@@ -893,6 +893,18 @@ const categorySeeds = [
   { slug: "body", name: "مراقبت بدن", description: "لوسیون، اسکراب، مراقبت دست و لب." },
   { slug: "makeup", name: "آرایش", description: "رنگ و پردهٔ طبیعی برای آرایش روزانه." },
   { slug: "fragrance", name: "عطر", description: "رایحه‌های امضای ولورا." },
+  { slug: "skincare-cleansing", name: "پاک‌سازی پوست", description: "شوینده، میسلار و روغن پاک‌کننده.", parent: "skincare" },
+  { slug: "skincare-treatments", name: "سرم و درمان", description: "سرم، ماسک و مراقبت هدفمند.", parent: "skincare" },
+  { slug: "hair-wash", name: "شست‌وشوی مو", description: "شامپو و نرم‌کننده.", parent: "hair" },
+];
+
+const labelSeeds = [
+  { slug: "new-arrival", name: "تازه رسیده", color: "#5F6F52", textColor: "#F4EDE3", sortOrder: 0 },
+  { slug: "best-seller", name: "پرفروش", color: "#514235", textColor: "#F4EDE3", sortOrder: 1 },
+  { slug: "limited-edition", name: "محدود", color: "#7A4F34", textColor: "#F4EDE3", sortOrder: 2 },
+  { slug: "special-offer", name: "پیشنهاد ویژه", color: "#8A5A44", textColor: "#F4EDE3", sortOrder: 3 },
+  { slug: "editors-choice", name: "انتخاب سردبیر", color: "#4F5B63", textColor: "#F4EDE3", sortOrder: 4 },
+  { slug: "almost-sold-out", name: "آخرین موجودی", color: "#B89B83", textColor: "#2A211B", sortOrder: 5 },
 ];
 
 const brandSeeds = [
@@ -973,6 +985,7 @@ async function main() {
   // Clean in dependency-safe order.
   await prisma.order.deleteMany();
   await prisma.cart.deleteMany();
+  await prisma.productLabel.deleteMany();
   await prisma.product.deleteMany();
   await prisma.collection.deleteMany();
   await prisma.category.deleteMany();
@@ -1017,8 +1030,22 @@ async function main() {
   const categories = new Map<string, { id: string }>();
   for (let i = 0; i < categorySeeds.length; i++) {
     const c = categorySeeds[i];
-    const created = await prisma.category.create({ data: { ...c, sortOrder: i } });
+    const created = await prisma.category.create({
+      data: {
+        slug: c.slug,
+        name: c.name,
+        description: c.description,
+        sortOrder: i,
+        parentId: "parent" in c ? categories.get(c.parent as string)?.id ?? null : null,
+      },
+    });
     categories.set(c.slug, created);
+  }
+
+  const labels = new Map<string, { id: string }>();
+  for (const label of labelSeeds) {
+    const created = await prisma.productLabel.create({ data: label });
+    labels.set(label.slug, created);
   }
 
   const brands = new Map<string, { id: string }>();
@@ -1045,8 +1072,19 @@ async function main() {
     collections.set(c.slug, created);
   }
 
+  const categoryOverrides: Record<string, string> = {
+    "cleanser": "skincare-cleansing",
+    "cleansing-oil": "skincare-cleansing",
+    "micellar": "skincare-cleansing",
+    "serum-vitamin-c": "skincare-treatments",
+    "serum-niacinamide": "skincare-treatments",
+    "cream-ceramide": "skincare-treatments",
+    "shampoo": "hair-wash",
+    "conditioner": "hair-wash",
+  };
   const createdProducts = new Map<string, { id: string; variants: Array<{ id: string; price: number; name: string }> }>();
   for (const p of products) {
+    const categorySlug = categoryOverrides[p.slug] ?? p.category;
     const created = await prisma.product.create({
       data: {
         name: p.name,
@@ -1060,13 +1098,16 @@ async function main() {
         countryOfOrigin: p.countryOfOrigin,
         basePrice: p.basePrice,
         compareAtPrice: p.compareAtPrice,
-        categoryId: categories.get(p.category)!.id,
+        categoryId: categories.get(categorySlug)!.id,
         brandId: brands.get(p.brand)!.id,
+        status: "ACTIVE",
+        lowStockThreshold: 5,
+        tags: p.purposes,
         skinTypes: p.skinTypes,
         hairTypes: p.hairTypes,
         purposes: p.purposes,
         searchText: normalizePersian(
-          [p.name, p.subtitle, p.description, p.ingredientsText, p.purposes.join(" "), p.category].join(" "),
+          [p.name, p.subtitle, p.description, p.ingredientsText, p.purposes.join(" "), p.category, "VELORA"].join(" "),
         ),
         isFeatured: Boolean(p.featured),
         seoTitle: `${p.name} | VELORA`,
@@ -1082,6 +1123,7 @@ async function main() {
             sku: `VL-${p.slug.toUpperCase().replace(/-/g, "").slice(0, 12)}-${index + 1}`,
             price: v.price ?? p.basePrice,
             compareAtPrice: v.compareAtPrice ?? (v.price ? undefined : p.compareAtPrice),
+            imageUrl: `/images/products/${p.slug}.jpg`,
             stock: v.stock,
             sortOrder: index,
           })),
@@ -1097,6 +1139,27 @@ async function main() {
       include: { variants: { orderBy: { sortOrder: "asc" }, select: { id: true, price: true, name: true } } },
     });
     createdProducts.set(p.slug, created);
+  }
+
+  const labelAssignments: Array<[string, string[]]> = [
+    ["serum-vitamin-c", ["best-seller", "editors-choice"]],
+    ["cream-ceramide", ["best-seller"]],
+    ["sunscreen", ["best-seller", "special-offer"]],
+    ["facial-oil", ["editors-choice", "limited-edition"]],
+    ["perfume", ["limited-edition", "special-offer"]],
+    ["lipstick", ["special-offer", "almost-sold-out"]],
+    ["foundation", ["new-arrival"]],
+    ["serum-niacinamide", ["new-arrival"]],
+    ["hair-mask", ["best-seller"]],
+    ["body-lotion", ["new-arrival"]],
+  ];
+  for (const [productSlug, labelSlugs] of labelAssignments) {
+    const product = createdProducts.get(productSlug);
+    if (!product) continue;
+    await prisma.productLabelAssignment.createMany({
+      data: labelSlugs.map((slug) => ({ productId: product.id, labelId: labels.get(slug)!.id })),
+      skipDuplicates: true,
+    });
   }
 
   // Approved demonstration reviews. They are labelled as such in the interface.
@@ -1153,10 +1216,15 @@ async function main() {
     prisma.coupon.create({
       data: {
         code: "VELORA10",
+        internalName: "کد معرفی ولورا",
+        title: "ده درصد تخفیف",
         description: "ده درصد تخفیف برای سفارش‌های بالای ۸۰۰٬۰۰۰ تومان",
         type: "PERCENT",
+        scope: "ORDER",
+        stackable: true,
         value: 10,
         minSubtotal: 800_000,
+        maxDiscount: 300_000,
         maxUses: 200,
         isActive: true,
         startsAt: new Date(Date.now() - 10 * 86400000),
@@ -1166,8 +1234,12 @@ async function main() {
     prisma.coupon.create({
       data: {
         code: "WELCOME150",
+        internalName: "خوش‌آمدگویی",
+        title: "۱۵۰ هزار تومان تخفیف خوش‌آمدگویی",
         description: "۱۵۰٬۰۰۰ تومان تخفیف برای اولین خرید بالای ۱٬۲۰۰٬۰۰۰ تومان",
         type: "FIXED",
+        scope: "ORDER",
+        stackable: true,
         value: 150_000,
         minSubtotal: 1_200_000,
         maxUses: 100,
@@ -1180,8 +1252,12 @@ async function main() {
     prisma.coupon.create({
       data: {
         code: "SPRING20",
+        internalName: "کمپین بهار منقضی",
+        title: "بیست درصد بهاره",
         description: "کد منقضی‌شده برای آزمون اعتبارسنجی",
         type: "PERCENT",
+        scope: "ORDER",
+        stackable: true,
         value: 20,
         minSubtotal: 0,
         isActive: false,
@@ -1189,6 +1265,76 @@ async function main() {
       },
     }),
   ]);
+
+  const lightPromotion = await prisma.coupon.create({
+    data: {
+      code: null,
+      internalName: "campaign-light",
+      title: "کمپین نور",
+      description: "کمپین خودکار پانزده درصدی روی محصولات کالکسیون نور",
+      message: "برای صبح‌های روشن: ۱۵٪ تخفیف روی انتخاب‌های کالکسیون نور تا پایان ماه.",
+      bannerImage: "/images/editorial/oil-rosemary.jpg",
+      type: "PERCENT",
+      scope: "PRODUCTS",
+      automatic: true,
+      stackable: true,
+      priority: 10,
+      value: 15,
+      maxDiscount: 300_000,
+      isActive: true,
+      startsAt: new Date(Date.now() - 2 * 86400000),
+      endsAt: new Date(Date.now() + 30 * 86400000),
+    },
+  });
+  await prisma.promotionTargetProduct.createMany({
+    data: ["serum-vitamin-c", "cream-ceramide", "sunscreen", "facial-oil"].map((slug) => ({
+      promotionId: lightPromotion.id,
+      productId: createdProducts.get(slug)!.id,
+    })),
+  });
+
+  await prisma.coupon.create({
+    data: {
+      code: null,
+      internalName: "free-shipping-week",
+      title: "ارسال رایگان این هفته",
+      description: "ارسال رایگان برای سفارش‌های بالای ۸۰۰٬۰۰۰ تومان",
+      message: "این هفته سفارش‌های بالای ۸۰۰٬۰۰۰ تومان با ارسال رایگان به دستتان می‌رسد.",
+      type: "FIXED",
+      scope: "SHIPPING",
+      automatic: true,
+      stackable: true,
+      priority: 5,
+      value: 0,
+      minSubtotal: 800_000,
+      isActive: true,
+      startsAt: new Date(Date.now() - 86400000),
+      endsAt: new Date(Date.now() + 10 * 86400000),
+    },
+  });
+
+  const hairPromotion = await prisma.coupon.create({
+    data: {
+      code: null,
+      internalName: "hair-week",
+      title: "هفتهٔ مو",
+      description: "تخفیف خودکار ده درصدی روی مراقبت مو",
+      message: "ده درصد تخفیف روی شامپو، نرم‌کننده و ماسک مو.",
+      type: "PERCENT",
+      scope: "CATEGORIES",
+      automatic: true,
+      stackable: true,
+      priority: 3,
+      value: 10,
+      maxDiscount: 120_000,
+      isActive: true,
+      startsAt: new Date(Date.now() - 3 * 86400000),
+      endsAt: new Date(Date.now() + 14 * 86400000),
+    },
+  });
+  await prisma.promotionTargetCategory.create({
+    data: { promotionId: hairPromotion.id, categoryId: categories.get("hair")!.id },
+  });
 
   await prisma.article.createMany({
     data: articleSeeds.map((a, index) => ({
@@ -1245,6 +1391,8 @@ async function main() {
     "payments.simulated": "true",
     "returns.days": "7",
     "store.announcement": "ارسال رایگان برای سفارش‌های بالای ۱٬۵۰۰٬۰۰۰ تومان",
+    "seo.title": "VELORA | زیبایی، امضای توست.",
+    "seo.description": "ولورا، خانهٔ مراقبت پوست و زیبایی: سرم، مرطوب‌کننده، ضدآفتاب، مراقبت مو و آرایش با فرمول‌های شفاف و ساده.",
   };
   await prisma.storeSetting.createMany({ data: Object.entries(settings).map(([key, value]) => ({ key, value })) });
 
@@ -1365,7 +1513,10 @@ async function main() {
   await prisma.auditLog.createMany({
     data: [
       { actorId: admin.id, action: "seed", entity: "store", entityId: null, meta: { note: "دادهٔ نمایشی اولیه" }, createdAt: new Date(Date.now() - 2 * 86400000) },
+      { actorId: admin.id, action: "promotion.create", entity: "promotion", entityId: "campaign-light", meta: { title: "کمپین نور" }, createdAt: new Date(Date.now() - 2 * 86400000) },
+      { actorId: admin.id, action: "product.update", entity: "product", entityId: "serum-vitamin-c", meta: { name: "سرم روشن‌کننده" }, createdAt: new Date(Date.now() - 3 * 86400000) },
       { actorId: admin.id, action: "order.status", entity: "order", entityId: "VL-1405-1003", meta: { from: "PAID", to: "PROCESSING" }, createdAt: new Date(Date.now() - 2 * 86400000) },
+      { actorId: admin.id, action: "inventory.adjust", entity: "variant", entityId: "VL-PERFUME-2", meta: { note: "اصلاح شمارش" }, createdAt: new Date(Date.now() - 86400000) },
     ],
   });
 

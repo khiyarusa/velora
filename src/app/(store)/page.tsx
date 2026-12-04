@@ -1,9 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ChevronLeft, PackageCheck, RotateCcw, Send, ShieldCheck } from "lucide-react";
+import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { getBestSellers, getFeaturedProducts } from "@/lib/products";
+import { getActiveCampaigns, getStorePromotions } from "@/lib/promotions";
 import { formatDate, formatToman } from "@/lib/text";
 import { absoluteUrl } from "@/lib/utils";
 import { ProductCard } from "@/components/store/product-card";
@@ -13,8 +15,17 @@ import { NewsletterForm } from "@/components/store/newsletter-form";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings();
+  return {
+    title: { absolute: settings["seo.title"] || "VELORA | زیبایی، امضای توست." },
+    description: settings["seo.description"],
+    alternates: { canonical: "/" },
+  };
+}
+
 export default async function HomePage() {
-  const [settings, banners, featured, bestSellers, concerns, articles, routineProducts] = await Promise.all([
+  const [settings, banners, featured, bestSellers, concerns, articles, routineProducts, promotions] = await Promise.all([
     getSettings(),
     db.banner.findMany({ where: { isActive: true, placement: "home" }, orderBy: { sortOrder: "asc" }, take: 2 }),
     getFeaturedProducts(4),
@@ -28,6 +39,7 @@ export default async function HomePage() {
     db.product.findMany({
       where: {
         isActive: true,
+        status: "ACTIVE",
         slug: { in: ["cleansing-oil", "serum-niacinamide", "cream-ceramide"] },
       },
       select: {
@@ -38,10 +50,12 @@ export default async function HomePage() {
         variants: { where: { isActive: true }, take: 1, select: { name: true, stock: true } },
       },
     }),
+    getStorePromotions(),
   ]);
 
   const hero = banners[0];
-  const campaign = banners[1];
+  const campaignBanner = banners[1];
+  const campaign = getActiveCampaigns(promotions).find((promotion) => promotion.bannerImage && promotion.message);
   const routineOrder = ["cleansing-oil", "serum-niacinamide", "cream-ceramide"];
   const routine = routineOrder
     .map((slug) => routineProducts.find((product) => product.slug === slug))
@@ -121,6 +135,18 @@ export default async function HomePage() {
 
       <section className="section">
         <div className="container">
+          {campaign ? (
+            <div className="mb-14 grid items-stretch border border-rule bg-card p-2 md:grid-cols-[0.85fr_1.15fr]">
+              <div className="relative min-h-56 overflow-hidden bg-paper-2">
+                <Image src={campaign.bannerImage!} alt={campaign.title ?? "کمپین ولورا"} width={1200} height={900} sizes="(max-width: 768px) 100vw, 40vw" className="h-full w-full object-cover" />
+              </div>
+              <div className="flex flex-col justify-center p-6 sm:p-10">
+                <h2 className="text-3xl sm:text-4xl">{campaign.title ?? campaign.internalName}</h2>
+                <p className="mt-4 max-w-xl text-sm leading-7 text-ink-2">{campaign.message}</p>
+                <Link href={campaign.scope === "SHIPPING" ? "/shop" : "/shop?sort=popular"} className="btn mt-6 w-fit">دیدن محصولات کمپین</Link>
+              </div>
+            </div>
+          ) : null}
           <SectionHead
             title="برای صبح‌های روشن"
             description="سرم، مرطوب‌کننده و ضدآفتابی که کنار هم یک روتین ساده می‌سازند."
@@ -138,7 +164,7 @@ export default async function HomePage() {
                       <h3 className="text-[var(--text-title)] font-medium group-hover:text-accent">{lead.name}</h3>
                       <p className="mt-1 text-[11px] text-muted">{lead.brand.name}</p>
                     </div>
-                    <Price price={lead.price} compareAtPrice={lead.variants[0]?.compareAtPrice ?? lead.compareAtPrice} />
+                    <Price price={lead.price} compareAtPrice={lead.compareAtPrice} />
                   </div>
                 </Link>
               </div>
@@ -154,7 +180,7 @@ export default async function HomePage() {
                           <h3 className="text-base font-medium group-hover:text-accent">{product.name}</h3>
                           <p className="mt-1 text-[11px] text-muted">{product.brand.name}</p>
                           <p className="mt-1 line-clamp-1 text-xs text-muted">{product.subtitle}</p>
-                          <Price className="mt-2" price={product.price} compareAtPrice={product.variants[0]?.compareAtPrice ?? product.compareAtPrice} size="sm" />
+                          <Price className="mt-2" price={product.price} compareAtPrice={product.compareAtPrice} size="sm" />
                         </div>
                       </Link>
                     </li>
@@ -245,7 +271,7 @@ export default async function HomePage() {
           <SectionHead
             title="روتین شب، سه قدم"
             description="پاک‌سازی، تعادل و آبرسانی. همین سه قدم برای بیشتر شب‌ها کافی است."
-            action={campaign ? <Link href={campaign.href} className="link-quiet text-sm">{campaign.title}</Link> : undefined}
+            action={campaignBanner ? <Link href={campaignBanner.href} className="link-quiet text-sm">{campaignBanner.title}</Link> : undefined}
           />
           <ol className="grid gap-6 md:grid-cols-3">
             {routine.map((product, index) => (

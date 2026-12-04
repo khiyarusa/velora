@@ -138,7 +138,7 @@ export async function SiteHeader() {
           <Link href="/cart" className="icon-btn relative" aria-label={`سبد خرید، ${cartCount} کالا`}>
             <ShoppingBag className="h-5 w-5" strokeWidth={1.5} />
             {cartCount > 0 ? (
-              <span className="num absolute -end-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[10px] leading-none text-accent-ink">
+              <span key={cartCount} className="cart-pop num absolute -end-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[10px] leading-none text-accent-ink">
                 {toPersianDigits(cartCount)}
               </span>
             ) : null}

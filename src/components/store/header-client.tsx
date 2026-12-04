@@ -53,9 +53,9 @@ export function MobileMenu({
       </button>
 
       {open ? (
-        <div className="fixed inset-0 z-[400] lg:hidden" role="dialog" aria-modal="true" aria-label="منوی اصلی">
+        <div className="overlay-enter fixed inset-0 z-[400] lg:hidden" role="dialog" aria-modal="true" aria-label="منوی اصلی">
           <button className="absolute inset-0 bg-ink/35" aria-label="بستن منو" onClick={() => setOpen(false)} />
-          <div ref={panelRef} className="absolute inset-y-0 right-0 flex w-[min(92vw,420px)] flex-col bg-paper shadow-2xl">
+          <div ref={panelRef} className="drawer-enter absolute inset-y-0 right-0 flex w-[min(92vw,420px)] flex-col bg-paper shadow-2xl">
             <div className="flex items-center justify-between border-b border-rule px-5 py-4">
               <Wordmark size="sm" />
               <button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label="بستن منو">
@@ -173,7 +173,7 @@ export function SearchDialog({ compact = false }: { compact?: boolean }) {
         onClose={() => setOpen(false)}
         className="search-dialog fixed inset-x-0 top-0 z-[500] m-0 w-full max-w-none border-0 bg-transparent p-0 backdrop:bg-ink/40"
       >
-        <div className="mx-auto w-[min(760px,calc(100vw-2rem))] border border-rule bg-paper p-6 sm:p-8">
+        <div className="page-enter mx-auto w-[min(760px,calc(100vw-2rem))] border border-rule bg-paper p-6 sm:p-8">
           <div className="flex items-center justify-between gap-4">
             <p className="font-display text-2xl">چه چیزی پیدا کنیم؟</p>
             <button type="button" onClick={() => setOpen(false)} className="icon-btn" aria-label="بستن جست‌وجو">

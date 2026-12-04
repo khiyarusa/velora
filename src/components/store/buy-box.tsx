@@ -14,7 +14,10 @@ type Variant = {
   id: string;
   name: string;
   price: number;
+  originalPrice: number;
   compareAtPrice: number | null;
+  promotionTitle: string | null;
+  imageUrl: string | null;
   stock: number;
 };
 
@@ -47,13 +50,22 @@ export function BuyBox({
     <div>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
         <span className="num text-2xl font-medium">{formatToman(selected?.price ?? variants[0]?.price ?? 0)}</span>
-        {selected?.compareAtPrice && percent ? (
+        {selected && selected.originalPrice > selected.price ? (
+          <>
+            <span className="num text-sm text-muted line-through">{formatToman(selected.originalPrice)}</span>
+            <span className="badge badge-accent">{percent}٪ تخفیف</span>
+          </>
+        ) : selected?.compareAtPrice && percent ? (
           <>
             <span className="num text-sm text-muted line-through">{formatToman(selected.compareAtPrice)}</span>
             <span className="badge badge-accent">{percent}٪ تخفیف</span>
           </>
         ) : null}
       </div>
+
+      {selected?.promotionTitle ? (
+        <p className="mt-3 text-xs text-accent">کمپین فعال: {selected.promotionTitle}</p>
+      ) : null}
 
       {variants.length > 1 ? (
         <fieldset className="mt-7">
@@ -83,6 +95,7 @@ export function BuyBox({
                     }}
                     className="sr-only"
                   />
+                  {variant.imageUrl ? <img src={variant.imageUrl} alt="" className="h-7 w-7 object-cover" /> : null}
                   <span>{variant.name}</span>
                   {variant.stock <= 0 ? <span className="text-[10px] opacity-70">ناموجود</span> : null}
                 </label>

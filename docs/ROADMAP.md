@@ -24,6 +24,8 @@
 - Editorial lookbooks with shoppable images.
 - Multi-language (fa/en) routing and translated catalogue.
 - Structured FAQ schema and richer product structured data.
+- Dedicated promotion-redemption table and multi-offer line stacking.
+- Drag-and-drop image ordering and object-storage media manager.
 
 ## Operations
 
@@ -35,7 +37,7 @@
 
 ## Mobile
 
-- The current responsive storefront is a PWA-ready baseline.
+- The current responsive storefront is a PWA-ready baseline (verified at 360px and 390px).
 - A future React Native/Expo app can reuse the same API/domain contracts if endpoints are extracted from server actions.
 
 ## Quality

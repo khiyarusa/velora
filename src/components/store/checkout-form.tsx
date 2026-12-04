@@ -19,31 +19,39 @@ type AddressDefaults = {
   line1?: string;
   line2?: string;
 } | null;
-type SummaryLine = { name: string; variantName: string; quantity: number; lineTotal: number };
+type SummaryLine = { name: string; variantName: string; quantity: number; lineTotal: number; originalLineTotal?: number; promotionTitle?: string | null };
 
 export function CheckoutForm({
   lines,
   subtotal,
+  originalSubtotal,
+  productDiscount,
   discount,
   couponCode,
   shippingOptions,
+  shippingZero,
   freeShippingThreshold,
   taxRate,
+  appliedPromotions,
   defaults,
 }: {
   lines: SummaryLine[];
   subtotal: number;
+  originalSubtotal: number;
+  productDiscount: number;
   discount: number;
   couponCode: string | null;
   shippingOptions: ShippingOption[];
+  shippingZero: boolean;
   freeShippingThreshold: number;
   taxRate: number;
+  appliedPromotions: string[];
   defaults: AddressDefaults;
 }) {
   const [state, formAction, pending] = useActionState<CheckoutState, FormData>(placeOrderAction, null);
   const [method, setMethod] = useState<"standard" | "express">("standard");
   const selected = shippingOptions.find((option) => option.id === method) ?? shippingOptions[0];
-  const shipping = subtotal >= freeShippingThreshold ? 0 : selected.price;
+  const shipping = shippingZero || subtotal >= freeShippingThreshold ? 0 : selected.price;
   const tax = Math.round(((subtotal - discount) * taxRate) / 100);
   const total = Math.max(0, subtotal - discount + shipping + tax);
 
@@ -159,20 +167,28 @@ export function CheckoutForm({
               <span>
                 <span className="block">{line.name}</span>
                 <span className="mt-0.5 block text-xs text-muted">{line.variantName}، {line.quantity} عدد</span>
+                {line.promotionTitle ? <span className="mt-0.5 block text-[10px] text-accent">{line.promotionTitle}</span> : null}
               </span>
-              <span className="num shrink-0 text-xs">{formatToman(line.lineTotal)}</span>
+              <span className="num shrink-0 text-end text-xs">
+                {line.originalLineTotal && line.originalLineTotal > line.lineTotal ? <span className="block text-[10px] text-muted line-through">{formatToman(line.originalLineTotal)}</span> : null}
+                {formatToman(line.lineTotal)}
+              </span>
             </li>
           ))}
         </ul>
 
         <dl className="mt-5 space-y-2.5 text-sm">
-          <div className="flex items-center justify-between"><dt className="text-ink-2">جمع کالاها</dt><dd className="num">{formatToman(subtotal)}</dd></div>
-          {discount > 0 ? <div className="flex items-center justify-between text-success"><dt>تخفیف {couponCode ? `(${couponCode})` : ""}</dt><dd className="num">− {formatToman(discount)}</dd></div> : null}
+          <div className="flex items-center justify-between"><dt className="text-ink-2">جمع کالاها</dt><dd className="num">{formatToman(originalSubtotal)}</dd></div>
+          {productDiscount > 0 ? <div className="flex items-center justify-between text-success"><dt>تخفیف محصولات</dt><dd className="num">− {formatToman(productDiscount)}</dd></div> : null}
+          {discount > 0 ? <div className="flex items-center justify-between text-success"><dt>تخفیف سفارش {couponCode ? `(${couponCode})` : ""}</dt><dd className="num">− {formatToman(discount)}</dd></div> : null}
           {tax > 0 ? <div className="flex items-center justify-between"><dt className="text-ink-2">مالیات</dt><dd className="num">{formatToman(tax)}</dd></div> : null}
           <div className="flex items-center justify-between"><dt className="text-ink-2">ارسال</dt><dd className="num">{shipping === 0 ? "رایگان" : formatToman(shipping)}</dd></div>
           <div className="flex items-center justify-between border-t border-ink pt-3 text-base"><dt>مبلغ نهایی</dt><dd className="num font-medium">{formatToman(total)}</dd></div>
         </dl>
 
+        {appliedPromotions.length > 0 ? (
+          <p className="mt-3 text-[11px] leading-6 text-muted">کمپین‌های فعال: {appliedPromotions.join("، ")}</p>
+        ) : null}
         {!couponCode ? (
           <p className="mt-4 text-xs text-muted">
             کد تخفیف دارید؟ آن را در <Link href="/cart" className="link">سبد خرید</Link> وارد کنید.

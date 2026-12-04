@@ -43,6 +43,7 @@ export const ORDER_STATUS_LABELS = {
   PENDING: "در انتظار بررسی",
   AWAITING_PAYMENT: "در انتظار پرداخت",
   PAID: "پرداخت‌شده",
+  CONFIRMED: "تأییدشده",
   PROCESSING: "در حال آماده‌سازی",
   SHIPPED: "ارسال‌شده",
   DELIVERED: "تحویل‌شده",
@@ -54,6 +55,7 @@ export const ORDER_STATUS_TONE = {
   PENDING: "badge",
   AWAITING_PAYMENT: "badge-warning",
   PAID: "badge-success",
+  CONFIRMED: "badge-success",
   PROCESSING: "badge-success",
   SHIPPED: "badge-success",
   DELIVERED: "badge-success",
@@ -121,6 +123,28 @@ export const DEFAULT_SETTINGS = {
   "payments.simulated": "true",
   "returns.days": "7",
   "store.announcement": "ارسال رایگان برای سفارش‌های بالای ۱٬۵۰۰٬۰۰۰ تومان",
+  "seo.title": "VELORA | زیبایی، امضای توست.",
+  "seo.description": "ولورا، خانهٔ مراقبت پوست و زیبایی: سرم، مرطوب‌کننده، ضدآفتاب، مراقبت مو و آرایش با فرمول‌های شفاف و ساده.",
+} as const;
+
+export const PRODUCT_STATUS_LABELS = {
+  DRAFT: "پیش‌نویس",
+  ACTIVE: "فعال",
+  ARCHIVED: "آرشیو",
+} as const;
+
+export const PROMOTION_SCOPE_LABELS = {
+  ORDER: "کل سفارش",
+  PRODUCTS: "محصولات انتخابی",
+  CATEGORIES: "دسته‌بندی‌ها",
+  SHIPPING: "ارسال",
+} as const;
+
+export const PROMOTION_STATE_LABELS = {
+  ACTIVE: "فعال",
+  SCHEDULED: "زمان‌بندی‌شده",
+  EXPIRED: "منقضی",
+  DISABLED: "غیرفعال",
 } as const;
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";

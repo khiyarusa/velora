@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Boxes, FolderTree, Gift, LayoutDashboard, MessageSquare, Package, Settings, ShoppingCart, Tags, Users, FileText, ScrollText } from "lucide-react";
+import { BarChart3, Boxes, FolderTree, Gift, LayoutDashboard, MessageSquare, Package, Settings, ShoppingCart, Tags, Users, FileText, ScrollText, Warehouse, BadgePercent } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const groups = [
@@ -12,16 +12,18 @@ const groups = [
       { href: "/admin", label: "نمای کلی", icon: LayoutDashboard, exact: true },
       { href: "/admin/orders", label: "سفارش‌ها", icon: ShoppingCart },
       { href: "/admin/customers", label: "مشتریان", icon: Users },
-      { href: "/admin/coupons", label: "کدهای تخفیف", icon: Gift },
+      { href: "/admin/promotions", label: "کمپین و تخفیف", icon: BadgePercent },
     ],
   },
   {
     label: "کاتالوگ",
     links: [
       { href: "/admin/products", label: "محصولات", icon: Package },
+      { href: "/admin/inventory", label: "انبار و موجودی", icon: Warehouse },
       { href: "/admin/categories", label: "دسته‌بندی‌ها", icon: FolderTree },
       { href: "/admin/brands", label: "برندها", icon: Tags },
       { href: "/admin/collections", label: "کالکسیون‌ها", icon: Boxes },
+      { href: "/admin/labels", label: "برچسب‌ها", icon: Gift },
     ],
   },
   {

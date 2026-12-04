@@ -45,6 +45,13 @@ const groups: Array<{ title: string; fields: Array<{ key: string; label: string;
       { key: "currency.symbol", label: "نماد" },
     ],
   },
+  {
+    title: "SEO صفحهٔ اصلی",
+    fields: [
+      { key: "seo.title", label: "عنوان متا" },
+      { key: "seo.description", label: "توضیح متا", type: "textarea" },
+    ],
+  },
 ];
 
 export function SettingsForm({ settings }: { settings: Record<string, string> }) {

@@ -12,6 +12,7 @@ test.describe.configure({ mode: "serial" });
 
 test.afterAll(async () => {
   await prisma.product.deleteMany({ where: { slug: { startsWith: "qa-product-" } } });
+  await prisma.coupon.deleteMany({ where: { internalName: { startsWith: "qa-" } } });
   await prisma.$disconnect();
 });
 
@@ -33,12 +34,14 @@ test("storefront, cart, coupon and simulated checkout work end to end", async ({
 
   await page.goto("/product/serum-vitamin-c");
   await expect(page.getByRole("heading", { level: 1, name: /سرم روشن‌کننده/ })).toBeVisible();
+  await expect(page.getByText(/کمپین فعال: کمپین نور/)).toBeVisible();
   await page.getByRole("button", { name: "افزودن به سبد" }).click();
   await expect(page.getByRole("link", { name: "دیدن سبد خرید" })).toBeVisible();
 
   await page.goto("/cart");
   await expect(page.getByRole("heading", { level: 1, name: "سبد خرید" })).toBeVisible();
   await expect(page.getByText("سرم روشن‌کننده ویتامین C").first()).toBeVisible();
+  await expect(page.getByText("تخفیف محصولات").first()).toBeVisible();
 
   await page.getByLabel("کد تخفیف").fill("VELORA10");
   await page.getByRole("button", { name: "اعمال" }).click();
@@ -125,8 +128,11 @@ test("admin access is protected and admin can create and archive a product", asy
   expect(created?.isActive).toBe(true);
 
   await page.goto("/admin/products?q=" + encodeURIComponent(name));
-  page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "آرشیو" }).click();
+  await page.getByRole("checkbox", { name: `انتخاب ${name}` }).check();
+  await page.getByLabel("عملیات گروهی").selectOption("archive");
+  await page.getByRole("button", { name: "آرشیو" }).last().click();
+  await expect(page.getByRole("heading", { name: "تأیید آرشیو" })).toBeVisible();
+  await page.getByRole("button", { name: "تأیید و اجرا" }).click();
   await expect.poll(async () => (await prisma.product.findFirst({ where: { slug: `qa-product-${RUN}` } }))?.isActive).toBe(false);
 
   // Move the order created in the first test into processing.
@@ -138,6 +144,21 @@ test("admin access is protected and admin can create and archive a product", asy
   await page.getByRole("button", { name: "ثبت وضعیت" }).click();
   await expect(page.getByText("وضعیت سفارش به‌روزرسانی شد.")).toBeVisible();
   await expect.poll(async () => (await prisma.order.findUnique({ where: { id: order!.id } }))?.status).toBe("PROCESSING");
+
+  // Create a promotion from the new campaign studio.
+  const promoName = `qa-campaign-${RUN}`;
+  await page.goto("/admin/promotions");
+  await page.getByLabel("نام داخلی (برای مدیر)").fill(promoName);
+  await page.getByLabel("عنوان مشتری‌پسند").fill("کمپین آزمون خودکار");
+  await page.locator("#scope").selectOption("ORDER");
+  await page.locator("#value").fill("5");
+  await page.getByLabel(/کمپین خودکار/).check();
+  await page.getByRole("button", { name: "ایجاد کمپین" }).click();
+  await page.waitForURL(/\/admin\/promotions\?saved=1/);
+  await expect(page.getByText("کمپین ذخیره شد.")).toBeVisible();
+  const promotion = await prisma.coupon.findFirst({ where: { internalName: promoName } });
+  expect(promotion?.automatic).toBe(true);
+  expect(promotion?.scope).toBe("ORDER");
 });
 
 test("a signed-in customer cannot enter the admin panel", async ({ page }) => {

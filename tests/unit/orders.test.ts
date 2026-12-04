@@ -89,6 +89,11 @@ describe("order status transitions", () => {
     expect(canTransition("AWAITING_PAYMENT", "SHIPPED")).toBe(false);
   });
 
+  it("supports the confirmation step after payment", () => {
+    expect(canTransition("PAID", "CONFIRMED")).toBe(true);
+    expect(canTransition("CONFIRMED", "PROCESSING")).toBe(true);
+  });
+
   it("does not allow leaving delivered except by refund", () => {
     expect(nextStatuses("DELIVERED")).toEqual(["REFUNDED"]);
   });

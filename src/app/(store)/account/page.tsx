@@ -18,7 +18,7 @@ export default async function AccountOverviewPage() {
   const [orders, orderCount, activeCount, wishlistCount, reviewCount, address] = await Promise.all([
     db.order.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 4, include: { items: true } }),
     db.order.count({ where: { userId: user.id } }),
-    db.order.count({ where: { userId: user.id, status: { in: ["PENDING", "AWAITING_PAYMENT", "PAID", "PROCESSING", "SHIPPED"] } } }),
+    db.order.count({ where: { userId: user.id, status: { in: ["PENDING", "AWAITING_PAYMENT", "PAID", "CONFIRMED", "PROCESSING", "SHIPPED"] } } }),
     db.wishlist.count({ where: { userId: user.id } }),
     db.review.count({ where: { userId: user.id } }),
     db.address.findFirst({ where: { userId: user.id }, orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }] }),

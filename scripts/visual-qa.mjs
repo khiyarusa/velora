@@ -73,7 +73,7 @@ await page.setViewportSize({ width: 1440, height: 900 });
 await page.goto(BASE + "/product/serum-vitamin-c", { waitUntil: "domcontentloaded" });
 await settle(page);
 await page.getByRole("button", { name: "افزودن به سبد" }).click();
-await page.waitForTimeout(700);
+await page.getByRole("link", { name: "دیدن سبد خرید" }).waitFor();
 await shot("/cart", "cart-filled", { full: true });
 await shot("/checkout", "checkout", { full: true });
 await shot("/collections/brightening", "collection-brightening", { full: true });
@@ -102,6 +102,12 @@ await shot("/admin/products", "admin-products", { full: true });
 await shot("/admin/orders", "admin-orders", { full: true });
 await shot("/admin/products/serum-vitamin-c", "admin-product-edit", { full: true });
 await shot("/admin/settings", "admin-settings", { full: true });
+await shot("/admin/promotions", "admin-promotions", { full: true });
+await shot("/admin/inventory", "admin-inventory", { full: true });
+await shot("/admin/labels", "admin-labels", { full: true });
+await shot("/admin/products/new", "admin-product-new", { full: true });
+await shot("/admin/customers", "admin-customers", { full: true });
+await shot("/admin/content", "admin-content", { full: true });
 await page.goto(BASE + "/admin/orders", { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(400);
 const detail = page.getByRole("link", { name: "جزئیات" }).first();
@@ -110,6 +116,16 @@ if (await detail.count()) {
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${OUT}/admin-order-detail.png`, fullPage: true });
 }
+
+await page.setViewportSize({ width: 360, height: 800 });
+await shot("/", "home-360", { full: true });
+await shot("/shop", "shop-360", { full: true });
+await shot("/product/serum-vitamin-c", "product-360", { full: true });
+await page.setViewportSize({ width: 390, height: 844 });
+await page.goto(BASE + "/admin", { waitUntil: "domcontentloaded" });
+await settle(page);
+await page.screenshot({ path: `${OUT}/admin-mobile.png`, fullPage: true });
+await shot("/admin/promotions", "admin-promotions-mobile", { full: true });
 
 console.log("ERRORS", JSON.stringify(errors, null, 2));
 await browser.close();

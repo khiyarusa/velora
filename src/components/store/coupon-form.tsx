@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
+import { useActionState, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { applyCouponAction, removeCouponAction, type CartActionState } from "@/server/actions/cart";
 import { FormStatus } from "@/components/ui/primitives";
@@ -10,6 +10,9 @@ export function CouponForm({ appliedCode, discount }: { appliedCode: string | nu
   const [state, formAction, pending] = useActionState<CartActionState, FormData>(applyCouponAction, null);
   const router = useRouter();
   const [removing, startRemoving] = useTransition();
+  useEffect(() => {
+    if (state?.ok) router.refresh();
+  }, [state, router]);
 
   if (appliedCode) {
     return (

@@ -27,7 +27,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
   ]);
   if (!order) notFound();
 
-  const paid = ["PAID", "PROCESSING", "SHIPPED", "DELIVERED", "REFUNDED"].includes(order.status);
+  const paid = ["PAID", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "REFUNDED"].includes(order.status);
   const awaiting = order.status === "AWAITING_PAYMENT";
 
   return (
@@ -66,8 +66,12 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
                 <span>
                   <span className="block">{item.productName}</span>
                   <span className="mt-0.5 block text-xs text-muted">{item.variantName}، {item.quantity} عدد</span>
+                  {item.promotionName ? <span className="mt-0.5 block text-[10px] text-accent">{item.promotionName}</span> : null}
                 </span>
-                <span className="num text-xs text-muted">{formatToman(item.unitPrice)}</span>
+                <span className="num text-xs text-muted">
+                  {item.originalUnitPrice && item.originalUnitPrice > item.unitPrice ? <span className="block text-[10px] line-through">{formatToman(item.originalUnitPrice)}</span> : null}
+                  {formatToman(item.unitPrice)}
+                </span>
                 <span className="num text-xs">{formatToman(item.lineTotal)}</span>
               </li>
             ))}
@@ -104,6 +108,10 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
             <dl className="mt-3 space-y-2 text-xs">
               <div className="flex justify-between gap-3"><dt className="text-muted">وضعیت</dt><dd>{order.payments[0] ? PAYMENT_STATUS_LABELS[order.payments[0].status] : "ثبت نشده"}</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-muted">روش ارسال</dt><dd>{shippingLabel(order.shippingMethod)}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-muted">جمع کالاها</dt><dd className="num">{formatToman(order.subtotal + order.productDiscount)}</dd></div>
+              {order.productDiscount > 0 ? <div className="flex justify-between gap-3 text-success"><dt>تخفیف محصولات</dt><dd className="num">− {formatToman(order.productDiscount)}</dd></div> : null}
+              {order.discount > 0 ? <div className="flex justify-between gap-3 text-success"><dt>تخفیف سفارش</dt><dd className="num">− {formatToman(order.discount)}</dd></div> : null}
+              <div className="flex justify-between gap-3"><dt className="text-muted">ارسال</dt><dd className="num">{order.shipping === 0 ? "رایگان" : formatToman(order.shipping)}</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-muted">جمع</dt><dd className="num">{formatToman(order.total)}</dd></div>
             </dl>
             <p className="mt-3 text-[11px] leading-6 text-muted">این پرداخت شبیه‌سازی‌شده است و به معنای تراکنش مالی واقعی نیست.</p>
